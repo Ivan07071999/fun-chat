@@ -1,0 +1,99 @@
+button {
+  padding: 0.5em;
+  padding-left: 1.1em;
+  padding-right: 1.1em;
+  border-radius: 5px;
+  border: none;
+  outline: none;
+  transition: .4s ease-in-out;
+  background-color: #252525;
+  color: white;
+  cursor: pointer;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+  font-size: 1rem;
+}
+
+button:hover {
+  background-color: black;
+  color: white;
+}
+
+.input {
+  width: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  border-radius: 25px;
+  padding: 0.6em;
+  border: none;
+  outline: none;
+  color: white;
+  background-color: #171717;
+  box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+}
+
+label::after {
+  content: " *";
+  color: red;
+}
+
+.checkbox-container {
+  --input-focus: #2d8cf0;
+  --input-out-of-focus: #111;
+  --bg-color: #111;
+  --bg-color-alt: #7e7e7e;
+  --main-color: #fefefe;
+  position: relative;
+  cursor: pointer;
+  font-size: 0.7rem;
+  left: 110px;
+  top: 6px;
+  height: 25px;
+}
+
+.checkbox-container::after {
+  content: '';
+}
+
+.checkbox {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.check-mark {
+  width: 12px;
+  height: 12px;
+  position: relative;
+  bottom: 16px;
+  left: 85px;
+  border: 2px solid var(--main-color);
+  border-radius: 5px;
+  box-shadow: 2px 2px var(--main-color);
+  background-color: var(--input-out-of-focus);
+  transition: all 0.3s;
+}
+
+.checkbox:checked ~ .checkmark {
+  background-color: var(--input-focus);
+}
+
+.check-mark:after {
+  content: "";
+  width: 2px;
+  height: 5px;
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  display: none;
+  border: solid var(--main-color);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox:checked ~ .check-mark:after {
+  display: block;
+}
+
