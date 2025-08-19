@@ -1,19 +1,19 @@
 import {
+  addCheckboxElement,
   createInputElement,
   createLabelElement,
   LOGIN_MAX_LENGTH,
   LOGIN_MIN_LENGTH,
   LOGIN_PATTERN,
+  LOGIN_TITLE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PASSWORD_PATTERN,
-  togglePasswordType,
-  LOGIN_TITLE,
   PASSWORD_TITLE,
-  createCheckboxElement
+  togglePasswordType,
 } from '../index';
 
-function createWrapperElement(
+export function createWrapperElement(
   ID: string,
   inputText: string,
   labelText: string,
@@ -21,7 +21,7 @@ function createWrapperElement(
   inputMinLength: number,
   inputMaxLength: number,
   inputPattern: string,
-  inputTitle: string,
+  inputTitle: string
 ): HTMLDivElement {
   const wrapper: HTMLDivElement = document.createElement('div');
   wrapper.classList.add('field-container');
@@ -46,7 +46,10 @@ function createWrapperElement(
 export function createFieldsetElement(): HTMLFieldSetElement {
   const fieldset: HTMLFieldSetElement = document.createElement('fieldset');
   const legend: HTMLLegendElement = document.createElement('legend');
-  const checkbox: HTMLLabelElement = createCheckboxElement(togglePasswordType);
+  const checkbox: HTMLLabelElement = addCheckboxElement(
+    'Show password',
+    togglePasswordType
+  );
 
   legend.textContent = 'Authorization';
 
@@ -74,7 +77,7 @@ export function createFieldsetElement(): HTMLFieldSetElement {
   fieldset.append(legend);
   fieldset.append(loginWrapper);
   fieldset.append(passwordWrapper);
-  passwordWrapper.append(checkbox);
+  setTimeout(() => fieldset.append(checkbox), 4);
 
   return fieldset;
 }

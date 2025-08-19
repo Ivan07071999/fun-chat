@@ -1,4 +1,5 @@
 export function createCheckboxElement(
+  content: string,
   onChange: (event: Event) => void
 ): HTMLLabelElement {
   const label: HTMLLabelElement = document.createElement('label');
@@ -9,7 +10,7 @@ export function createCheckboxElement(
   checkboxInput.classList.add('checkbox');
   checkMark.classList.add('check-mark');
 
-  label.textContent = 'Show password';
+  label.textContent = content;
 
   checkboxInput.type = 'checkbox';
   checkboxInput.checked = false;

@@ -4,6 +4,7 @@ import {
   createButtonElement,
   createFieldsetElement,
   createSubmitForm,
+  collectRegisterButtonEvent
 } from './index';
 
 export function appendTo(): void {
@@ -18,8 +19,8 @@ export function appendTo(): void {
   const registerButton: HTMLButtonElement = createButtonElement(
     'button-register',
     'Register',
-    'submit',
-    addEventButton
+    'button',
+    collectRegisterButtonEvent
   );
 
   formElement.append(fieldsetElement, submitButton, registerButton);
