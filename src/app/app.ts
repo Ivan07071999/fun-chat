@@ -1,10 +1,10 @@
 const app = document.querySelector<HTMLElement>('#app');
 import {
-  addEventButton,
   createButtonElement,
   createFieldsetElement,
   createSubmitForm,
-  collectRegisterButtonEvent
+  collectRegisterButtonEvent,
+  openChat
 } from './index';
 
 export function appendTo(): void {
@@ -14,7 +14,7 @@ export function appendTo(): void {
     'button-submit',
     'Submit',
     'submit',
-    addEventButton
+    openChat
   );
   const registerButton: HTMLButtonElement = createButtonElement(
     'button-register',

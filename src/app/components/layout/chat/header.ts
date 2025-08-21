@@ -1,0 +1,29 @@
+import { createButtonElement } from '../../../index';
+
+export function createHeader(): HTMLHeadElement {
+  const header: HTMLHeadElement = document.createElement('header');
+  header.classList.add('header');
+  return header;
+}
+
+export function createHeadElement(user: string): HTMLHeadingElement {
+  const head: HTMLHeadingElement = document.createElement('h3');
+  head.classList.add('head');
+  head.textContent = `Current user: ${user} | Fun chat`;
+
+  return head;
+}
+
+export function appendToHeader(): HTMLHeadElement {
+  const header: HTMLHeadElement = createHeader();
+  const headElement: HTMLHeadingElement = createHeadElement('User');
+  const headerButton: HTMLButtonElement = createButtonElement(
+    'button-header',
+    'Exit',
+    'button',
+    () => {}
+  );
+
+  header.append(headElement, headerButton);
+  return header;
+}

@@ -9,9 +9,9 @@ export const PASSWORD_PATTERN: string =
 
 export const LOGIN_TITLE = `Login must be between 
 ${LOGIN_MIN_LENGTH} and ${LOGIN_MAX_LENGTH} long,
- and do not contain spaces`;
+ and do not contain spaces.`;
 
 export const PASSWORD_TITLE = `The password must be between
  ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH}
   characters long, consist of Latin letters, including at least one number,
-  one letter in the entry, and one uppercase letter`;
+  one letter in the entry, and one uppercase letter.`;

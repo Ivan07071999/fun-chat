@@ -5,7 +5,7 @@ export function createInputElement(
   minLength: number,
   maxLength: number,
   inputPattern: string,
-  inputTitle: string,
+  inputTitle: string
 ): HTMLInputElement {
   const input: HTMLInputElement = document.createElement('input');
   input.type = type;
@@ -28,4 +28,13 @@ function validateInputLength(
 ): void {
   inputElement.minLength = min;
   inputElement.maxLength = max;
+}
+
+export function createSearchUserInput(): HTMLInputElement {
+  const search: HTMLInputElement = document.createElement('input');
+  search.classList.add('input');
+  search.placeholder = 'Search users';
+  search.id = 'search';
+
+  return search;
 }

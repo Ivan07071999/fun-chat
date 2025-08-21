@@ -1,0 +1,105 @@
+.header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 1rem;
+  font-size: 1.5rem;
+  background-color: #171717;
+  box-shadow: inset 1px 1px 4px rgb(5, 5, 5);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+  color: rgba(255, 255, 255, 0.87);
+}
+
+.head {
+  width: fit-content;
+  margin: 0;
+}
+
+.button-message,
+.button-header {
+  font-size: 1.5rem;
+  border-radius: 0.7rem;
+  padding: 5px 1.5rem;
+  box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
+  color: rgba(255, 255, 255, 0.87);
+}
+
+.section-chat {
+  width: 100%;
+  height: calc(100vh - 77px);
+  display: flex;
+  box-sizing: border-box;
+  font-size: 1.7rem;
+  background-color: #171717;
+  box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
+  color: rgba(255, 255, 255, 0.87);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+}
+
+.users-wrapper {
+  width: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  box-shadow: inset 1px 0px 10px rgb(5, 5, 5);
+  color: rgba(255, 255, 255, 0.87)
+}
+
+.chat-wrapper {
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+#search {
+ width: calc(100% - 1rem);
+}
+
+.companion-wrapper {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 1rem;
+  border-bottom: 1px solid #575252;
+}
+
+.companion-name {
+  font-size: 1.5rem;
+  text-align: start;
+  margin: 0;
+}
+
+.companion-status {
+  font-size: 1rem;
+  text-align: start;
+}
+
+.message-area {
+  flex: auto;
+  padding: 1rem;
+  border-bottom: 1px solid #575252;
+}
+
+.message-input_wrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 1rem;
+  gap: 1rem;
+}
+
+.text-area_input {
+  width: calc(100%);
+  height: 100%;
+  font-size: 1rem;
+  border-radius: 5px;
+   font-family: "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+}
+
+
+
