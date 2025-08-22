@@ -78,10 +78,12 @@ export function createChatArea(): HTMLDivElement {
   );
   const messageArea: HTMLDivElement = createMessageArea();
   const messageInput: HTMLDivElement = createMessageInput();
+  const users: HTMLDivElement = document.createElement('div');
+  users.id = 'users';
   chatArea.classList.add('chat-wrapper');
   // chatArea.textContent = 'Select a user to start a dialogue';
 
-  chatArea.append(companion, messageArea, messageInput);
+  chatArea.append(companion, messageArea, messageInput, users);
 
   return chatArea;
 }

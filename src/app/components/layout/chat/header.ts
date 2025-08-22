@@ -14,9 +14,9 @@ export function createHeadElement(user: string): HTMLHeadingElement {
   return head;
 }
 
-export function appendToHeader(): HTMLHeadElement {
+export function appendToHeader(user: string): HTMLHeadElement {
   const header: HTMLHeadElement = createHeader();
-  const headElement: HTMLHeadingElement = createHeadElement('User');
+  const headElement: HTMLHeadingElement = createHeadElement(user);
   const headerButton: HTMLButtonElement = createButtonElement(
     'button-header',
     'Exit',
