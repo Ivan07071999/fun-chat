@@ -47,6 +47,8 @@ export async function sendMessage(
       },
     };
 
+    console.log('📤 Отправка сообщения:', request);
+
     // Сохраняем сообщение в хранилище
     saveMessage(messageObject);
 
@@ -70,8 +72,14 @@ export function addMessageToArea(
   message: IMessage,
   isOutgoing: boolean = false
 ): void {
+  console.log('📨 Добавление сообщения в область чата:', message);
+  console.log('🔄 isOutgoing:', isOutgoing);
+
   const messageArea = document.querySelector('.message-area') as HTMLDivElement;
-  if (!messageArea) return;
+  if (!messageArea) {
+    console.error('❌ Область для сообщений не найдена');
+    return;
+  }
 
   const messageElement = document.createElement('div');
   messageElement.className = `message ${isOutgoing ? 'outgoing' : 'incoming'}`;
@@ -132,6 +140,8 @@ export function addMessageToArea(
     messageElement.style.opacity = '1';
     messageElement.style.transform = 'translateY(0)';
   }, 10);
+
+  console.log('✅ Сообщение добавлено в область чата');
 }
 
 // Функция для удаления сообщения

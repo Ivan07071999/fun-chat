@@ -53,10 +53,12 @@ export function initializeApp(): void {
     }
 
     try {
+      console.log('🔄 Подключение к серверу...');
       const socketInstance = await connectToServer();
       console.log('✅ Подключились к серверу');
 
       // Настраиваем обработчики событий ДО входа в систему
+      console.log('🔧 Настройка обработчиков WebSocket...');
       setupWebSocketMessageHandler(socketInstance);
 
       const currentUserInstance: IUser = {
@@ -72,6 +74,8 @@ export function initializeApp(): void {
       createChatWindow(login);
       await performLogin(socketInstance, login, password);
       await afterLogin(socketInstance, currentUserInstance);
+
+      console.log('✅ Инициализация завершена');
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);
     }

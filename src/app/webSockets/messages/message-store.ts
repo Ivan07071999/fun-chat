@@ -12,6 +12,8 @@ export function getDialogKey(user1: string, user2: string): string {
 // Функция для сохранения сообщения в хранилище
 export function saveMessage(message: IMessage): void {
   const key = getDialogKey(message.from, message.to);
+  console.log('💾 Сохраняем сообщение в хранилище с ключом:', key);
+  console.log('📨 Сообщение:', message);
 
   if (!messageStore[key]) {
     messageStore[key] = [];
@@ -22,6 +24,9 @@ export function saveMessage(message: IMessage): void {
 
   if (!exists) {
     messageStore[key].push(message);
+    console.log('✅ Сообщение сохранено в хранилище');
+  } else {
+    console.log('⚠️ Сообщение уже существует в хранилище');
   }
 }
 

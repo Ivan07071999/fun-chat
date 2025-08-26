@@ -1,0 +1,13 @@
+.new-message-notification {
+  width: fit-content;
+  height: fit-content;
+  position: absolute;
+  background-color: #242424;
+  bottom: 15%;
+  right: 5%;
+  font-size: 1.2rem;
+  box-shadow: 0px 0px black;
+  padding: 1rem;
+  border-radius: 1rem;
+  opacity: 0.6;
+}

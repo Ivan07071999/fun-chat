@@ -24,13 +24,21 @@ export async function establishConnection(
     throw new Error('Нельзя начать диалог с самим собой');
   }
 
+  console.log(
+    `🔍 Установка связи между ${currentUser.login} и ${targetUser.login}`
+  );
+
   // Сначала проверяем, есть ли сообщения в хранилище
   const storedMessages = getMessages(currentUser.login, targetUser.login);
+  console.log('📦 Сообщения в хранилище:', storedMessages);
 
   // Если в хранилище есть сообщения, возвращаем их
   if (storedMessages.length > 0) {
+    console.log('✅ Возвращаем сообщения из хранилища');
     return storedMessages;
   }
+
+  console.log('📡 Запрашиваем сообщения с сервера');
 
   // Если сообщений нет, запрашиваем с сервера
   const request = {
@@ -59,6 +67,11 @@ export async function establishConnection(
           socket.removeEventListener('message', messageHandler);
 
           if (response.type === 'MSG_FROM_USER') {
+            console.log(
+              '📨 Получены сообщения с сервера:',
+              response.payload.messages
+            );
+
             // Сохраняем полученные сообщения в хранилище
             for (const message of response.payload.messages) {
               saveMessage(message);
