@@ -11,11 +11,13 @@ import {
   type IUser,
 } from '../index';
 
-async function afterLogin(socket: WebSocket, currentUser: IUser) {
+async function afterLogin(
+  socket: WebSocket,
+  currentUser: IUser
+): Promise<void> {
   try {
     // Получаем список всех пользователей
     const allUsers = await getAllUsers(socket);
-
     // Рендерим список пользователей с передачей текущего пользователя и сокета
     renderUsersList(allUsers, currentUser, socket);
   } catch (error) {
@@ -51,26 +53,25 @@ export function initializeApp(): void {
     }
 
     try {
-      const socket = await connectToServer();
+      const socketInstance = await connectToServer();
+      console.log('✅ Подключились к серверу');
 
-      console.log(await socket, 'Подключились к серверу');
+      // Настраиваем обработчики событий ДО входа в систему
+      setupWebSocketMessageHandler(socketInstance);
 
-      // Настраиваем обработчики событий
-      setupWebSocketMessageHandler(socket);
-
-      const currentUser: IUser = {
-        login: login,
+      const currentUserInstance: IUser = {
+        login,
         isLogined: true,
       };
 
-      setCurrentUser(currentUser);
-      setWebSocket(socket);
+      setCurrentUser(currentUserInstance);
+      setWebSocket(socketInstance);
 
       // Выполняем вход
       clearList();
       createChatWindow(login);
-      await performLogin(socket, login, password);
-      await afterLogin(socket, currentUser);
+      await performLogin(socketInstance, login, password);
+      await afterLogin(socketInstance, currentUserInstance);
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);
     }

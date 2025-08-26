@@ -3,8 +3,8 @@ import {
   type IUserActiveRequest,
   type IUserInactiveRequest,
   type UsersResponse,
+  handleUserClick,
   sendAndWaitResponse,
-  handleUserClick
 } from '../../index';
 
 export function getActiveUsers(): IUserActiveRequest {
@@ -23,11 +23,11 @@ export function getInactiveUsers(): IUserInactiveRequest {
   };
 }
 
-export async function getAllUsers(socket: WebSocket): Promise<IUser[]> {
+export async function getAllUsers(ws: WebSocket): Promise<IUser[]> {
   try {
     const [activeResponse, inactiveResponse] = await Promise.all([
-      sendAndWaitResponse<UsersResponse>(socket, getActiveUsers()),
-      sendAndWaitResponse<UsersResponse>(socket, getInactiveUsers()),
+      sendAndWaitResponse<UsersResponse>(ws, getActiveUsers()),
+      sendAndWaitResponse<UsersResponse>(ws, getInactiveUsers()),
     ]);
 
     if (activeResponse.type === 'ERROR') {
@@ -53,74 +53,10 @@ export async function getAllUsers(socket: WebSocket): Promise<IUser[]> {
   }
 }
 
-// export async function handleUsersResponse(
-//   response: UsersResponse
-// ): Promise<void> {
-//   if (response.type === 'USER_ACTIVE') {
-//     console.log('📋 Список активных пользователей:', response.payload.users);
-//     renderUsersList(response.payload.users);
-//     return;
-//   }
-
-//   if (response.type === 'USER_INACTIVE') {
-//     console.log(
-// '📋 Список неактивных пользователей:', response.payload.users);
-//     renderUsersList(response.payload.users);
-//     return;
-//   }
-
-//   if (response.type === 'ERROR') {
-//     console.error(
-//       `❌ Ошибка получения пользователей: ${response.payload.error}`
-//     );
-//     return;
-//   }
-// }
-
-// export function renderUsersList(users: IUser[]): void {
-//   const userListContainer = document.querySelector('#users');
-//   if (!userListContainer) {
-//     console.error('❌ Контейнер для списка пользователей не найден');
-//     return;
-//   }
-
-//   userListContainer.innerHTML = '';
-
-//   const list: HTMLUListElement = document.createElement('ul');
-//   list.classList.add('users-list');
-
-//   for (const user of users) {
-//     const listItem = createUserItem(user, () => {});
-//     list.append(listItem);
-//   }
-
-//   userListContainer.append(list);
-// }
-
-// function createUserItem(
-//   user: IUser,
-//   onClick: (event: MouseEvent) => void
-// ): HTMLLIElement {
-//   const listItem = document.createElement('li');
-//   listItem.classList.add('user-item');
-
-//   const statusIndicator = document.createElement('span');
-//   const loginedUser = user.isLogined ? 'status-online' : 'status-offline';
-//   statusIndicator.classList.add(loginedUser);
-
-//   const userName = document.createElement('span');
-//   userName.classList.add('user-name');
-//   userName.textContent = user.login;
-//   listItem.addEventListener('click', handleUserClick);
-
-//   listItem.append(statusIndicator, userName);
-//   return listItem;
-// }
-
 export function renderUsersList(
   users: IUser[],
-  currentUser: IUser,
-  socket: WebSocket
+  currentUserParam: IUser,
+  socketParam: WebSocket
 ): void {
   const userListContainer = document.querySelector('#users');
   if (!userListContainer) {
@@ -129,12 +65,12 @@ export function renderUsersList(
   }
 
   userListContainer.innerHTML = '';
+
   const list: HTMLUListElement = document.createElement('ul');
   list.classList.add('users-list');
 
   for (const user of users) {
-    // Передаем currentUser и socket в createUserItem
-    const listItem = createUserItem(user, currentUser, socket);
+    const listItem = createUserItem(user, currentUserParam, socketParam);
     list.append(listItem);
   }
 
@@ -143,22 +79,22 @@ export function renderUsersList(
 
 function createUserItem(
   user: IUser,
-  currentUser: IUser,
-  socket: WebSocket
+  currentUserParam: IUser,
+  socketParam: WebSocket
 ): HTMLLIElement {
   const listItem = document.createElement('li');
   listItem.classList.add('user-item');
 
   const statusIndicator = document.createElement('span');
-  const loginedUser = user.isLogined ? 'status-online' : 'status-offline';
-  statusIndicator.classList.add(loginedUser);
+  const statusClass = user.isLogined ? 'status-online' : 'status-offline';
+  statusIndicator.classList.add('status-indicator', statusClass);
 
   const userName = document.createElement('span');
   userName.classList.add('user-name');
   userName.textContent = user.login;
 
   listItem.addEventListener('click', () => {
-    handleUserClick(currentUser, user, socket);
+    handleUserClick(currentUserParam, user, socketParam);
   });
 
   listItem.append(statusIndicator, userName);

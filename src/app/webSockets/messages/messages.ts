@@ -1,7 +1,8 @@
-import type { IMessage, IUser } from '../../types';
+import { currentUser, saveMessage, socket, type IMessage, type IUser } from '../../index';
 
 export async function sendMessage(
   socket: WebSocket,
+  currentUser: IUser,
   targetUser: IUser
 ): Promise<void> {
   const textArea = document.querySelector(
@@ -32,6 +33,23 @@ export async function sendMessage(
       },
     };
 
+    // Создаем объект сообщения для сохранения
+    const messageObject: IMessage = {
+      id: request.id,
+      from: currentUser.login,
+      to: targetUser.login,
+      text: text,
+      datetime: Date.now(),
+      status: {
+        isDelivered: false,
+        isReaded: false,
+        isEdited: false,
+      },
+    };
+
+    // Сохраняем сообщение в хранилище
+    saveMessage(messageObject);
+
     // Отправляем сообщение на сервер
     socket.send(JSON.stringify(request));
 
@@ -39,21 +57,7 @@ export async function sendMessage(
     textArea.value = '';
 
     // Добавляем сообщение в область чата (оптимистичное обновление)
-    addMessageToArea(
-      {
-        id: request.id,
-        from: 'current_user', // Замените на логин текущего пользователя
-        to: targetUser.login,
-        text: text,
-        datetime: Date.now(),
-        status: {
-          isDelivered: false,
-          isReaded: false,
-          isEdited: false,
-        },
-      },
-      true
-    );
+    addMessageToArea(messageObject, true);
 
     console.log(`✅ Сообщение отправлено ${targetUser.login}: ${text}`);
   } catch (error) {
@@ -83,8 +87,7 @@ export function addMessageToArea(
   timeElement.className = 'message-time';
   timeElement.textContent = new Date(message.datetime).toLocaleTimeString();
 
-  messageElement.append(textElement);
-  messageElement.append(timeElement);
+  messageElement.append(textElement, timeElement);
 
   // Статус сообщения (для исходящих)
   if (isOutgoing) {
@@ -104,6 +107,17 @@ export function addMessageToArea(
     messageElement.append(statusElement);
   }
 
+  // Кнопка удаления (для своих сообщений)
+  if (isOutgoing) {
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'delete-button';
+    deleteButton.textContent = '✕';
+    deleteButton.addEventListener('click', () => {
+      deleteMessage(message.id);
+    });
+    messageElement.append(deleteButton);
+  }
+
   messageArea.append(messageElement);
 
   // Прокручиваем чат вниз
@@ -120,50 +134,59 @@ export function addMessageToArea(
   }, 10);
 }
 
-// export function addMessageToArea(
-//   message: IMessage,
-//   isOutgoing: boolean = false
-// ): void {
-//   const messageArea = document.querySelector('.message-area') as HTMLDivElement;
-//   if (!messageArea) return;
+// Функция для удаления сообщения
+export async function deleteMessage(messageId: string): Promise<void> {
+  if (!socket || !currentUser) {
+    console.error('❌ Нет активного соединения или пользователя');
+    return;
+  }
 
-//   const messageElement = document.createElement('div');
-//   messageElement.classList.add('message', isOutgoing ? 'outgoing' : 'incoming');
+  try {
+    const request = {
+      id: `msg_delete_${Date.now()}`,
+      type: 'MSG_DELETE',
+      payload: {
+        message: {
+          id: messageId,
+        },
+      },
+    };
 
-//   // Текст сообщения
-//   const textElement = document.createElement('div');
-//   textElement.classList.add('message-text');
-//   textElement.textContent = message.text;
+    // Отправляем запрос на удаление
+    socket.send(JSON.stringify(request));
 
-//   // Время сообщения
-//   const timeElement = document.createElement('div');
-//   timeElement.classList.add('message-time');
-//   timeElement.textContent = new Date(message.datetime).toLocaleTimeString();
+    // Находим элемент сообщения и помечаем как удаленное
+    const messageElement = document.querySelector<HTMLElement>(
+      `[data-message-id="${messageId}"]`
+    );
+    if (messageElement) {
+      messageElement.style.opacity = '0.5';
+      messageElement.style.textDecoration = 'line-through';
 
-//   // Статус сообщения (для исходящих)
-//   if (isOutgoing) {
-//     const statusElement = document.createElement('div');
-//     statusElement.classList.add('message-status');
-//     statusElement.textContent = '✓';
-//     messageElement.append(statusElement);
-//   }
+      // Добавляем индикатор удаления
+      const deleteIndicator = document.createElement('span');
+      deleteIndicator.classList.add('deleted-indicator');
+      deleteIndicator.textContent = ' (удалено)';
+      messageElement.append(deleteIndicator);
+    }
 
-//   messageElement.append(textElement);
-//   messageElement.append(timeElement);
-//   messageArea.append(messageElement);
-
-//   // Прокручиваем чат вниз
-//   messageArea.scrollTop = messageArea.scrollHeight;
-// }
+    console.log(`✅ Запрос на удаление сообщения отправлен`);
+  } catch (error) {
+    console.error('❌ Ошибка при удалении сообщения:', error);
+    alert(`Ошибка удаления: ${error.message}`);
+  }
+}
 
 export function setupMessageHandlers(
-  socket: WebSocket, targetUser: IUser): void {
+  socket: WebSocket,
+  targetUser: IUser
+): void {
   const textArea = document.querySelector(
     '.text-area_input'
   ) as HTMLTextAreaElement;
   const sendButton = document.querySelector(
     '.button-message'
-  ) as HTMLButtonElement; // Предполагаем, что есть кнопка отправки
+  ) as HTMLButtonElement;
 
   if (!textArea) {
     console.error('❌ Не найдено поле ввода сообщения');
@@ -174,14 +197,14 @@ export function setupMessageHandlers(
   textArea.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      sendMessage(socket, targetUser);
+      sendMessage(socket, currentUser, targetUser);
     }
   });
 
-  // Обработчик кнопки отправки (если она есть)
+  // Обработчик кнопки отправки
   if (sendButton) {
     sendButton.addEventListener('click', () => {
-      sendMessage(socket, targetUser);
+      sendMessage(socket, currentUser, targetUser);
     });
   }
 }

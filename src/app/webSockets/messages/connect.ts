@@ -2,6 +2,8 @@ import {
   type IMessage,
   type IUser,
   addMessageToArea,
+  getMessages,
+  saveMessage,
   setCurrentUser,
   setTargetUser,
   setWebSocket,
@@ -22,13 +24,18 @@ export async function establishConnection(
     throw new Error('Нельзя начать диалог с самим собой');
   }
 
-  // Шаг 2: Формируем запрос на получение истории сообщений
+  // Сначала проверяем, есть ли сообщения в хранилище
+  const storedMessages = getMessages(currentUser.login, targetUser.login);
+
+  // Если в хранилище есть сообщения, возвращаем их
+  if (storedMessages.length > 0) {
+    return storedMessages;
+  }
+
+  // Если сообщений нет, запрашиваем с сервера
   const request = {
-    // Уникальный идентификатор запроса
     id: `msg_history_${Date.now()}`,
-    // Тип запроса - получение истории сообщений с пользователем
     type: 'MSG_FROM_USER',
-    // Данные запроса - логин целевого пользователя
     payload: {
       user: {
         login: targetUser.login,
@@ -36,10 +43,8 @@ export async function establishConnection(
     },
   };
 
-  // Шаг 3: Отправляем запрос на сервер через WebSocket
   socket.send(JSON.stringify(request));
 
-  // Шаг 4: Ожидаем ответ от сервера
   return new Promise<IMessage[]>((resolve, reject) => {
     const timeout = setTimeout(() => {
       reject(new Error('Тайм-аут ожидания ответа от сервера'));
@@ -47,16 +52,18 @@ export async function establishConnection(
 
     const messageHandler = (event: MessageEvent) => {
       try {
-        // Шаг 5: Парсим ответ от сервера
         const response = JSON.parse(event.data);
 
-        // Шаг 6: Проверяем, что это ответ на наш запрос
         if (response.id === request.id) {
           clearTimeout(timeout);
           socket.removeEventListener('message', messageHandler);
 
-          // Шаг 7: Обрабатываем успешный ответ
           if (response.type === 'MSG_FROM_USER') {
+            // Сохраняем полученные сообщения в хранилище
+            for (const message of response.payload.messages) {
+              saveMessage(message);
+            }
+
             // Возвращаем историю сообщений
             resolve(response.payload.messages);
           } else if (response.type === 'ERROR') {
@@ -77,27 +84,32 @@ export async function establishConnection(
 }
 
 export async function handleUserClick(
-  currentUser: IUser,
-  targetUser: IUser,
-  socket: WebSocket,
+  currentUserParam: IUser,
+  targetUserParam: IUser,
+  socketParam: WebSocket
 ): Promise<void> {
   try {
-    console.log(`👆 Нажатие на пользователя: ${targetUser.login}`);
-    console.log(`👤 Текущий пользователь: ${currentUser.login}`);
+    console.log(`👆 Нажатие на пользователя: ${targetUserParam.login}`);
+    console.log(`👤 Текущий пользователь: ${currentUserParam.login}`);
 
-    setCurrentUser(currentUser);
-    setTargetUser(targetUser);
-    setWebSocket(socket);
+    // Устанавливаем текущего пользователя и собеседника
+    setCurrentUser(currentUserParam);
+    setTargetUser(targetUserParam);
+    setWebSocket(socketParam);
 
+    // Устанавливаем связь между пользователями
     const messageHistory = await establishConnection(
-      socket,
-      currentUser,
-      targetUser
+      socketParam,
+      currentUserParam,
+      targetUserParam
     );
 
-    console.log(`📨 История сообщений с ${targetUser.login}:`, messageHistory);
+    console.log(
+      `📨 История сообщений с ${targetUserParam.login}:`,
+      messageHistory
+    );
 
-    updateChatElement(targetUser);
+    updateChatElement(targetUserParam);
 
     // Очищаем область чата
     const messageArea = document.querySelector(
@@ -108,16 +120,16 @@ export async function handleUserClick(
 
       // Добавляем историю сообщений
       for (const message of messageHistory) {
-        const isOutgoing = message.from === currentUser.login;
+        const isOutgoing = message.from === currentUserParam.login;
         addMessageToArea(message, isOutgoing);
       }
     }
 
     // Настраиваем обработчики для отправки сообщений
-    setupMessageHandlers(socket, targetUser);
+    setupMessageHandlers(socketParam, targetUserParam);
 
-    // Показываем область чата (если она была скрыта)
-    const chatContainer = document.querySelector('.chat-container');
+    // Показываем область чата
+    const chatContainer = document.querySelector('.message-area');
     if (chatContainer) {
       chatContainer.classList.remove('hidden');
     }
@@ -126,24 +138,26 @@ export async function handleUserClick(
       Notification.requestPermission();
     }
 
-    console.log(`📨 История сообщений с ${targetUser.login}:`, messageHistory);
+    console.log(
+      `📨 История сообщений с ${targetUserParam.login}:`,
+      messageHistory
+    );
   } catch (error) {
     console.error('❌ Ошибка при начале диалога:', error.message);
     alert(`Ошибка: ${error.message}`);
   }
 }
 
-function updateChatElement(targetUser: IUser): void {
+function updateChatElement(targetUserParam: IUser): void {
   const companionName =
     document.querySelector<HTMLHeadingElement>('.companion-name');
   const companionStatus =
     document.querySelector<HTMLSpanElement>('.companion-status');
   const areaText = document.querySelector<HTMLDivElement>('.message-area');
-
-  const status = targetUser.isLogined ? 'Online' : 'Offline';
+  const status = targetUserParam.isLogined ? 'Online' : 'Offline';
 
   if (companionName && companionStatus && areaText) {
-    companionName.textContent = targetUser.login;
+    companionName.textContent = targetUserParam.login;
     companionStatus.textContent = status;
     areaText.textContent = '';
   }
