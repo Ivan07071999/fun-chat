@@ -13,6 +13,7 @@ export default tseslint.config(
     },
     rules: {
       ...unicornPlugin.configs.all.rules,
+      'unicorn/no-null': 'off',
       'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 0 }],
       'padded-blocks': ['error', 'never'],
       semi: ['error', 'always'],

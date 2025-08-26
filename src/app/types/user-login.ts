@@ -54,13 +54,6 @@ export interface IUserActiveRequest extends IBaseMessage<null> {
   type: 'USER_ACTIVE';
 }
 
-export interface IUserActiveResponse
-  extends IBaseMessage<{
-    users: IUser[];
-  }> {
-  type: 'USER_ACTIVE';
-}
-
 export interface IUserInactiveRequest extends IBaseMessage<null> {
   type: 'USER_INACTIVE';
 }

@@ -1,7 +1,9 @@
+import { connectToServer } from '../index';
 export const LOGIN_MIN_LENGTH: number = 4;
 export const LOGIN_MAX_LENGTH: number = 12;
 export const PASSWORD_MIN_LENGTH: number = 6;
 export const PASSWORD_MAX_LENGTH: number = 16;
+export const socket = await connectToServer();
 
 export const LOGIN_PATTERN: string = String.raw`^\S+$`;
 export const PASSWORD_PATTERN: string =

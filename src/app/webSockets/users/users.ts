@@ -1,9 +1,11 @@
-import type {
-  IUser,
-  IUserActiveRequest,
-  IUserInactiveRequest,
-  UsersResponse,
-} from '../../';
+import {
+  type IUser,
+  type IUserActiveRequest,
+  type IUserInactiveRequest,
+  type UsersResponse,
+  sendAndWaitResponse,
+  handleUserClick
+} from '../../index';
 
 export function getActiveUsers(): IUserActiveRequest {
   return {
@@ -21,73 +23,144 @@ export function getInactiveUsers(): IUserInactiveRequest {
   };
 }
 
-export function handleUsersResponse(response: UsersResponse): void {
-  if (response.type === 'USER_ACTIVE') {
-    console.log('📋 Список активных пользователей:', response.payload.users);
-    renderUsersList(response.payload.users);
-    return;
-  }
+export async function getAllUsers(socket: WebSocket): Promise<IUser[]> {
+  try {
+    const [activeResponse, inactiveResponse] = await Promise.all([
+      sendAndWaitResponse<UsersResponse>(socket, getActiveUsers()),
+      sendAndWaitResponse<UsersResponse>(socket, getInactiveUsers()),
+    ]);
 
-  if (response.type === 'ERROR') {
-    console.error(
-      `❌ Ошибка получения пользователей: ${response.payload.error}`
-    );
-    return;
+    if (activeResponse.type === 'ERROR') {
+      throw new Error(activeResponse.payload.error);
+    }
+
+    if (inactiveResponse.type === 'ERROR') {
+      throw new Error(inactiveResponse.payload.error);
+    }
+
+    const activeUsers =
+      activeResponse.type === 'USER_ACTIVE' ? activeResponse.payload.users : [];
+
+    const inactiveUsers =
+      inactiveResponse.type === 'USER_INACTIVE'
+        ? inactiveResponse.payload.users
+        : [];
+
+    return [...activeUsers, ...inactiveUsers];
+  } catch (error) {
+    console.error('❌ Ошибка при получении списка пользователей:', error);
+    throw error;
   }
 }
 
-function renderUsersList(users: IUser[]): void {
+// export async function handleUsersResponse(
+//   response: UsersResponse
+// ): Promise<void> {
+//   if (response.type === 'USER_ACTIVE') {
+//     console.log('📋 Список активных пользователей:', response.payload.users);
+//     renderUsersList(response.payload.users);
+//     return;
+//   }
+
+//   if (response.type === 'USER_INACTIVE') {
+//     console.log(
+// '📋 Список неактивных пользователей:', response.payload.users);
+//     renderUsersList(response.payload.users);
+//     return;
+//   }
+
+//   if (response.type === 'ERROR') {
+//     console.error(
+//       `❌ Ошибка получения пользователей: ${response.payload.error}`
+//     );
+//     return;
+//   }
+// }
+
+// export function renderUsersList(users: IUser[]): void {
+//   const userListContainer = document.querySelector('#users');
+//   if (!userListContainer) {
+//     console.error('❌ Контейнер для списка пользователей не найден');
+//     return;
+//   }
+
+//   userListContainer.innerHTML = '';
+
+//   const list: HTMLUListElement = document.createElement('ul');
+//   list.classList.add('users-list');
+
+//   for (const user of users) {
+//     const listItem = createUserItem(user, () => {});
+//     list.append(listItem);
+//   }
+
+//   userListContainer.append(list);
+// }
+
+// function createUserItem(
+//   user: IUser,
+//   onClick: (event: MouseEvent) => void
+// ): HTMLLIElement {
+//   const listItem = document.createElement('li');
+//   listItem.classList.add('user-item');
+
+//   const statusIndicator = document.createElement('span');
+//   const loginedUser = user.isLogined ? 'status-online' : 'status-offline';
+//   statusIndicator.classList.add(loginedUser);
+
+//   const userName = document.createElement('span');
+//   userName.classList.add('user-name');
+//   userName.textContent = user.login;
+//   listItem.addEventListener('click', handleUserClick);
+
+//   listItem.append(statusIndicator, userName);
+//   return listItem;
+// }
+
+export function renderUsersList(
+  users: IUser[],
+  currentUser: IUser,
+  socket: WebSocket
+): void {
   const userListContainer = document.querySelector('#users');
   if (!userListContainer) {
     console.error('❌ Контейнер для списка пользователей не найден');
     return;
   }
 
-  // Очищаем предыдущий список
   userListContainer.innerHTML = '';
-
-  // Создаем заголовок
-  const title = document.createElement('h3');
-  title.textContent = 'Users:';
-  userListContainer.append(title);
-
-  // Создаем список пользователей
   const list: HTMLUListElement = document.createElement('ul');
+  list.classList.add('users-list');
 
   for (const user of users) {
-    const listItem = document.createElement('li');
-    listItem.classList.add('user-item');
-
-    // Добавляем индикатор онлайн/офлайн
-    const statusIndicator = document.createElement('span');
-    const loginedUser = user.isLogined ? 'status-online' : 'status-offline';
-    statusIndicator.classList.add(loginedUser);
-
-    // Добавляем имя пользователя
-    const userName = document.createElement('span');
-    userName.textContent = user.login;
-
-    listItem.append(statusIndicator, userName);
+    // Передаем currentUser и socket в createUserItem
+    const listItem = createUserItem(user, currentUser, socket);
     list.append(listItem);
   }
 
-  // users.forEach(user => {
-  //   const listItem = document.createElement('li');
-  //   listItem.classList.add('user-item');
-
-  //   // Добавляем индикатор онлайн/офлайн
-  //   const statusIndicator = document.createElement('span');
-  //   statusIndicator.className = user.isLogined
-  //     ? 'status-online'
-  //     : 'status-offline';
-
-  //   // Добавляем имя пользователя
-  //   const userName = document.createElement('span');
-  //   userName.textContent = user.login;
-
-  //   listItem.append(statusIndicator, userName);
-  //   list.append(listItem);
-  // });
-
   userListContainer.append(list);
+}
+
+function createUserItem(
+  user: IUser,
+  currentUser: IUser,
+  socket: WebSocket
+): HTMLLIElement {
+  const listItem = document.createElement('li');
+  listItem.classList.add('user-item');
+
+  const statusIndicator = document.createElement('span');
+  const loginedUser = user.isLogined ? 'status-online' : 'status-offline';
+  statusIndicator.classList.add(loginedUser);
+
+  const userName = document.createElement('span');
+  userName.classList.add('user-name');
+  userName.textContent = user.login;
+
+  listItem.addEventListener('click', () => {
+    handleUserClick(currentUser, user, socket);
+  });
+
+  listItem.append(statusIndicator, userName);
+  return listItem;
 }

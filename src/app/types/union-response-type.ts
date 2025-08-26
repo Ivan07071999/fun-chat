@@ -12,16 +12,19 @@ import type {
   IUserActiveResponse,
   IUserExternalLoginMessage,
   IUserExternalLogoutMessage,
+  IUserInactiveResponse,
   IUserLoginResponse,
   IUserLogoutResponse,
 } from '../index';
 
-// Объединенные типы ответов
 export type AuthResponse =
   | IUserLoginResponse
   | IUserLogoutResponse
   | IErrorResponse;
-export type UsersResponse = IUserActiveResponse | IErrorResponse;
+export type UsersResponse =
+  | IUserActiveResponse
+  | IUserInactiveResponse
+  | IErrorResponse;
 export type MessageResponse =
   | IMessageSendResponse
   | IMessageFromUserResponse

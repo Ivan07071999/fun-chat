@@ -19,9 +19,11 @@ export function appendChatElements(): HTMLElement {
   const usersWrapper: HTMLElement = createUsersList();
   const chatArea: HTMLDivElement = createChatArea();
   const searchInput: HTMLInputElement = createSearchUserInput();
+  const allUsers: HTMLDivElement = document.createElement('div');
+  allUsers.id = 'users';
 
   section.append(usersWrapper, chatArea);
-  usersWrapper.append(searchInput);
+  usersWrapper.append(searchInput, allUsers);
 
   return section;
 }
@@ -46,12 +48,75 @@ export function createCompanionInformation(
   return companionWrapper;
 }
 
+// export function createCompanionInformation(user: IUser): void {
+//   const companionInfo = document.querySelector('#companion-info');
+//   if (!companionInfo) {
+//     console.error('❌ Контейнер для информации о собеседнике не найден');
+//     return;
+//   }
+
+//   companionInfo.innerHTML = '';
+
+//   // Индикатор статуса
+//   const statusIndicator = document.createElement('span');
+//   // const statusClass = user.isLogined ? 'status-online' : 'status-offline';
+//   statusIndicator.classList.add('status-indicator');
+
+//   // Имя пользователя
+//   const userName = document.createElement('span');
+//   userName.classList.add('companion-name');
+//   userName.textContent = user.login;
+
+//   // Статус текстом
+//   const statusText = document.createElement('span');
+//   statusText.classList.add('companion-status');
+//   statusText.textContent = user.isLogined ? ' (онлайн)' : ' (офлайн)';
+
+//   companionInfo.append(statusIndicator, userName, statusText);
+// }
+
 export function createMessageArea(): HTMLDivElement {
   const messageArea: HTMLDivElement = document.createElement('div');
   messageArea.classList.add('message-area');
 
   return messageArea;
 }
+
+// export function createMessagesArea(messages: IMessage[]): void {
+//   const messagesArea = document.querySelector('#messages-area');
+//   if (!messagesArea) {
+//     console.error('❌ Контейнер для сообщений не найден');
+//     return;
+//   }
+
+//   messagesArea.innerHTML = '';
+
+//   messages.forEach(message => {
+//     const messageElement = document.createElement('div');
+//     messageElement.classList.add('message');
+
+//     // Определяем тип сообщения (входящее/исходящее)
+//     const isIncoming = message.from !== getCurrentUser()?.login;
+//     messageElement.classList.add(isIncoming ? 'incoming' : 'outgoing');
+
+//     // Текст сообщения
+//     const messageText = document.createElement('div');
+//     messageText.classList.add('message-text');
+//     messageText.textContent = message.text;
+
+//     // Время сообщения
+//     const messageTime = document.createElement('div');
+//     messageTime.classList.add('message-time');
+//     messageTime.textContent =
+// new Date(message.datetime).toLocaleTimeString();
+
+//     messageElement.append(messageText, messageTime);
+//     messagesArea.append(messageElement);
+//   });
+
+//   // Прокручиваем вниз
+//   messagesArea.scrollTop = messagesArea.scrollHeight;
+// }
 
 export function createMessageInput(): HTMLDivElement {
   const messageInputWrapper: HTMLDivElement = document.createElement('div');
@@ -73,17 +138,15 @@ export function createMessageInput(): HTMLDivElement {
 export function createChatArea(): HTMLDivElement {
   const chatArea: HTMLDivElement = document.createElement('div');
   const companion: HTMLDivElement = createCompanionInformation(
-    'Vasya',
-    'Online'
+    '',
+    ''
   );
   const messageArea: HTMLDivElement = createMessageArea();
   const messageInput: HTMLDivElement = createMessageInput();
-  const users: HTMLDivElement = document.createElement('div');
-  users.id = 'users';
   chatArea.classList.add('chat-wrapper');
-  // chatArea.textContent = 'Select a user to start a dialogue';
+  messageArea.textContent = 'Select a user to start a dialogue';
 
-  chatArea.append(companion, messageArea, messageInput, users);
+  chatArea.append(companion, messageArea, messageInput);
 
   return chatArea;
 }

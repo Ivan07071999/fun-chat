@@ -2,13 +2,13 @@ export function connectToServer(): Promise<WebSocket> {
   return new Promise((resolve, reject) => {
     const webSockets = new WebSocket('ws://localhost:4000');
 
-    console.log('🔄 Начальное состояние:',
-      webSockets.readyState); // 0 = CONNECTING
+    console.log(
+      '🔄 Начальное состояние:', webSockets.readyState); // 0 = CONNECTING
 
     webSockets.addEventListener('open', () => {
       console.log('✅ Соединение установлено');
-      console.log('📡 Состояние после открытия:',
-        webSockets.readyState); // 1 = OPEN
+      console.log(
+        '📡 Состояние после открытия:', webSockets.readyState); // 1 = OPEN
       resolve(webSockets);
     });
 
@@ -21,17 +21,19 @@ export function connectToServer(): Promise<WebSocket> {
       if (event.wasClean) {
         console.log(
           `🔌 Соединение закрыто чисто, код=${
-            event.code} причина=${event.reason}`
+            event.code
+          } причина=${event.reason}`
         );
       } else {
         console.warn('⚠️ Соединение оборвалось');
       }
-      console.log('📴 Состояние после закрытия:',
-        webSockets.readyState); // 3 = CLOSED
+      console.log(
+        '📴 Состояние после закрытия:', webSockets.readyState); // 3 = CLOSED
     });
 
     webSockets.addEventListener('message', event => {
-      console.log('📨 Получено сообщение:', JSON.parse(event.data));
+      const dataString = event.data.toString();
+      console.log('📨 Получено сообщение:', JSON.parse(dataString));
     });
   });
 }

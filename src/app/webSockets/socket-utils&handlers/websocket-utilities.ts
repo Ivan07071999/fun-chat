@@ -1,19 +1,49 @@
-export function isBaseMessage(data: unknown): data is IBaseMessage {
+import type { IBaseMessage,  } from '../../types';
+
+export function isBaseMessage<TPayload>(
+  data: unknown
+): data is IBaseMessage<TPayload> {
   return (
     typeof data === 'object' &&
     data !== null &&
     'id' in data &&
-    typeof (data as IBaseMessage).id === 'string' &&
+    typeof (data as IBaseMessage<TPayload>).id === 'string' &&
     'type' in data &&
-    typeof (data as IBaseMessage).type === 'string'
+    typeof (data as IBaseMessage<TPayload>).type === 'string'
   );
 }
 
-export function sendAndWaitResponse<TResponse extends IBaseMessage>(
+interface UserLogin {
+  id: string;
+  type: string;
+  payload: {
+    user: {
+      login: string;
+      password: string;
+    };
+  };
+}
+
+export function createRegistrationMessage(
+  login: string,
+  password: string
+): UserLogin {
+  return {
+    id: `reg_${Date.now()}`,
+    type: 'USER_LOGIN',
+    payload: {
+      user: {
+        login,
+        password,
+      },
+    },
+  };
+}
+
+export function sendAndWaitResponse<TResponse extends IBaseMessage<unknown>>(
   socket: WebSocket,
   message: unknown
 ): Promise<TResponse> {
-  // Проверяем, что сообщение имеет базовую структуру
   if (!isBaseMessage(message)) {
     return Promise.reject(new Error('❌ Неверный формат сообщения'));
   }

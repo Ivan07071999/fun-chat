@@ -1,4 +1,4 @@
-import { clearList, createRegisterForm, createChatWindow, setupRegistrationForm } from '../index';
+import { clearList, createRegisterForm, initializeApp } from '../index';
 
 export function collectRegisterButtonEvent(): void {
   clearList();
@@ -8,7 +8,9 @@ export function collectRegisterButtonEvent(): void {
 export function openChat(): void {
   // createChatWindow();
   // connectToServer();
-  setupRegistrationForm();
-  clearList();
+  // setupRegistrationForm();
+  initializeApp();
+  // clearList();
+
   // createChatWindow('oleg');
 }

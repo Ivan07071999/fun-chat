@@ -1,16 +1,35 @@
-import { performGetActiveUsers, performLogin } from './api';
-import { setupWebSocketHandlers } from './websocket-handlers';
-import { connectToServer } from './websocket-utils';
+import {
+  clearList,
+  connectToServer,
+  createChatWindow,
+  getAllUsers,
+  performLogin,
+  renderUsersList,
+  setCurrentUser,
+  setupWebSocketMessageHandler,
+  setWebSocket,
+  type IUser,
+} from '../index';
+
+async function afterLogin(socket: WebSocket, currentUser: IUser) {
+  try {
+    // Получаем список всех пользователей
+    const allUsers = await getAllUsers(socket);
+
+    // Рендерим список пользователей с передачей текущего пользователя и сокета
+    renderUsersList(allUsers, currentUser, socket);
+  } catch (error) {
+    console.error('❌ Ошибка при загрузке списка пользователей:', error);
+  }
+}
 
 export function initializeApp(): void {
-  // Находим форму регистрации
   const form = document.querySelector('.form');
   if (!form) {
     console.error('❌ Форма регистрации не найдена');
     return;
   }
 
-  // Добавляем обработчик отправки формы
   form.addEventListener('submit', async event => {
     event.preventDefault();
     event.stopPropagation();
@@ -32,22 +51,28 @@ export function initializeApp(): void {
     }
 
     try {
-      // Подключаемся к серверу
       const socket = await connectToServer();
 
+      console.log(await socket, 'Подключились к серверу');
+
       // Настраиваем обработчики событий
-      setupWebSocketHandlers(socket);
+      setupWebSocketMessageHandler(socket);
+
+      const currentUser: IUser = {
+        login: login,
+        isLogined: true,
+      };
+
+      setCurrentUser(currentUser);
+      setWebSocket(socket);
 
       // Выполняем вход
+      clearList();
+      createChatWindow(login);
       await performLogin(socket, login, password);
-
-      // Запрашиваем активных пользователей
-      await performGetActiveUsers(socket);
+      await afterLogin(socket, currentUser);
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);
     }
   });
 }
-
-// Запускаем приложение при загрузке DOM
-document.addEventListener('DOMContentLoaded', initializeApp);
