@@ -5,10 +5,24 @@ export function updateMessageStatus(
   const messageElement = document.querySelector(
     `[data-message-id="${messageId}"]`
   );
-  if (!messageElement) return;
+  if (!messageElement) {
+    console.log(
+      '⚠️ Элемент сообщения не найден для обновления статуса:',
+      messageId
+    );
+    return;
+  }
 
   const statusElement = messageElement.querySelector('.message-status');
-  if (!statusElement) return;
+  if (!statusElement) {
+    console.log('⚠️ Элемент статуса не найден для сообщения:', messageId);
+    return;
+  }
+
+  console.log('🔄 Обновление статуса сообщения:', messageId, 'на', status);
+
+  // Удаляем старые классы статуса
+  statusElement.classList.remove('delivered', 'readed');
 
   if (status === 'delivered') {
     statusElement.textContent = '✓';
@@ -31,7 +45,7 @@ export function updateMessageText(messageId: string, text: string): void {
 
     // Добавляем индикатор редактирования
     const editIndicator = document.createElement('span');
-    editIndicator.className = 'edited-indicator';
+    editIndicator.classList.add('edited-indicator');
     editIndicator.textContent = ' (ред.)';
     textElement.append(editIndicator);
   }
@@ -47,7 +61,7 @@ export function removeMessage(messageId: string): void {
 
     // Добавляем индикатор удаления
     const deleteIndicator = document.createElement('span');
-    deleteIndicator.className = 'deleted-indicator';
+    deleteIndicator.classList.add('deleted-indicator');
     deleteIndicator.textContent = ' (удалено)';
     messageElement.append(deleteIndicator);
   }

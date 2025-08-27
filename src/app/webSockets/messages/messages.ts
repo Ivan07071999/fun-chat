@@ -1,4 +1,6 @@
-import { currentUser, saveMessage, socket, type IMessage, type IUser } from '../../index';
+import { currentUser, sendReadReceipt, socket, type IMessage, type IUser } from '../../index';
+
+export const sentMessagesMap = new Map<string, IMessage>();
 
 export async function sendMessage(
   socket: WebSocket,
@@ -21,6 +23,10 @@ export async function sendMessage(
   }
 
   try {
+    // Генерируем уникальный временный ID
+    const temporaryId =
+     `temp_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+
     // Формируем запрос на отправку сообщения
     const request = {
       id: `msg_send_${Date.now()}`,
@@ -35,13 +41,13 @@ export async function sendMessage(
 
     // Создаем объект сообщения для сохранения
     const messageObject: IMessage = {
-      id: request.id,
+      id: temporaryId, // Используем временный ID
       from: currentUser.login,
       to: targetUser.login,
       text: text,
       datetime: Date.now(),
       status: {
-        isDelivered: false,
+        isDelivered: true, // Сразу считаем доставленным
         isReaded: false,
         isEdited: false,
       },
@@ -49,8 +55,11 @@ export async function sendMessage(
 
     console.log('📤 Отправка сообщения:', request);
 
-    // Сохраняем сообщение в хранилище
-    saveMessage(messageObject);
+    // Сохраняем сообщение в хранилище отправленных сообщений
+    sentMessagesMap.set(temporaryId, messageObject);
+
+    // Добавляем сообщение в область чата (оптимистичное обновление)
+    addMessageToArea(messageObject, true);
 
     // Отправляем сообщение на сервер
     socket.send(JSON.stringify(request));
@@ -58,10 +67,17 @@ export async function sendMessage(
     // Очищаем поле ввода
     textArea.value = '';
 
-    // Добавляем сообщение в область чата (оптимистичное обновление)
-    addMessageToArea(messageObject, true);
-
     console.log(`✅ Сообщение отправлено ${targetUser.login}: ${text}`);
+
+    // Если получатель онлайн и
+    //  в активном диалоге с отправителем, отправляем уведомление о прочтении
+    if (targetUser.isLogined && targetUser.login === targetUser?.login) {
+      console.log('👤 Получатель онлайн, отправляем уведомление о прочтении');
+      // Используем setTimeout, чтобы не блокировать UI
+      setTimeout(() => {
+        sendReadReceipt(temporaryId);
+      }, 0);
+    }
   } catch (error) {
     console.error('❌ Ошибка при отправке сообщения:', error);
     alert(`Ошибка отправки: ${error.message}`);
@@ -81,67 +97,80 @@ export function addMessageToArea(
     return;
   }
 
-  const messageElement = document.createElement('div');
-  messageElement.className = `message ${isOutgoing ? 'outgoing' : 'incoming'}`;
-  messageElement.dataset.messageId = message.id;
+  // Проверяем, нет ли уже сообщения с таким id в DOM
+  const existingMessage = messageArea.querySelector(
+    `[data-message-id="${message.id}"]`
+  );
+  if (existingMessage) {
+    console.log('⚠️ Сообщение с таким id уже есть в DOM, пропускаем');
+    return;
+  }
 
-  // Текст сообщения
-  const textElement = document.createElement('div');
-  textElement.className = 'message-text';
-  textElement.textContent = message.text;
+  // Используем requestAnimationFrame для оптимизации рендеринга
+  requestAnimationFrame(() => {
+    const messageElement = document.createElement('div');
+    messageElement.classList.add(
+      'message',
+      isOutgoing ? 'outgoing' : 'incoming'
+    );
+    messageElement.dataset.messageId = message.id;
 
-  // Время сообщения
-  const timeElement = document.createElement('div');
-  timeElement.className = 'message-time';
-  timeElement.textContent = new Date(message.datetime).toLocaleTimeString();
+    // Текст сообщения
+    const textElement = document.createElement('div');
+    textElement.classList.add('message-text');
+    textElement.textContent = message.text;
 
-  messageElement.append(textElement, timeElement);
+    // Время сообщения
+    const timeElement = document.createElement('div');
+    timeElement.classList.add('message-time');
+    timeElement.textContent = new Date(message.datetime).toLocaleTimeString();
 
-  // Статус сообщения (для исходящих)
-  if (isOutgoing) {
-    const statusElement = document.createElement('div');
-    statusElement.className = 'message-status';
+    messageElement.append(textElement, timeElement);
 
-    if (message.status.isReaded) {
-      statusElement.textContent = '✓✓';
-      statusElement.classList.add('readed');
-    } else if (message.status.isDelivered) {
-      statusElement.textContent = '✓';
-      statusElement.classList.add('delivered');
-    } else {
-      statusElement.textContent = '⏳';
+    // Статус сообщения (для исходящих)
+    if (isOutgoing) {
+      const statusElement = document.createElement('div');
+      statusElement.classList.add('message-status');
+
+      if (message.status.isReaded) {
+        statusElement.textContent = '✓✓';
+        statusElement.classList.add('readed');
+      } else if (message.status.isDelivered) {
+        statusElement.textContent = '✓';
+        statusElement.classList.add('delivered');
+      }
+
+      messageElement.append(statusElement);
     }
 
-    messageElement.append(statusElement);
-  }
+    // Кнопка удаления (для своих сообщений)
+    if (isOutgoing) {
+      const deleteButton = document.createElement('button');
+      deleteButton.classList.add('delete-button');
+      deleteButton.textContent = '✕';
+      deleteButton.addEventListener('click', () => {
+        deleteMessage(message.id);
+      });
+      messageElement.append(deleteButton);
+    }
 
-  // Кнопка удаления (для своих сообщений)
-  if (isOutgoing) {
-    const deleteButton = document.createElement('button');
-    deleteButton.className = 'delete-button';
-    deleteButton.textContent = '✕';
-    deleteButton.addEventListener('click', () => {
-      deleteMessage(message.id);
+    messageArea.append(messageElement);
+
+    // Прокручиваем чат вниз
+    messageArea.scrollTop = messageArea.scrollHeight;
+
+    // Анимация появления
+    messageElement.style.opacity = '0';
+    messageElement.style.transform = 'translateY(10px)';
+
+    requestAnimationFrame(() => {
+      messageElement.style.transition = 'all 0.3s ease';
+      messageElement.style.opacity = '1';
+      messageElement.style.transform = 'translateY(0)';
     });
-    messageElement.append(deleteButton);
-  }
 
-  messageArea.append(messageElement);
-
-  // Прокручиваем чат вниз
-  messageArea.scrollTop = messageArea.scrollHeight;
-
-  // Анимация появления
-  messageElement.style.opacity = '0';
-  messageElement.style.transform = 'translateY(10px)';
-
-  setTimeout(() => {
-    messageElement.style.transition = 'all 0.3s ease';
-    messageElement.style.opacity = '1';
-    messageElement.style.transform = 'translateY(0)';
-  }, 10);
-
-  console.log('✅ Сообщение добавлено в область чата');
+    console.log('✅ Сообщение добавлено в область чата');
+  });
 }
 
 // Функция для удаления сообщения
@@ -203,11 +232,16 @@ export function setupMessageHandlers(
     return;
   }
 
+  // Используем debounce для оптимизации обработки ввода
+  const debouncedSend = debounce(() => {
+    sendMessage(socket, currentUser, targetUser);
+  }, 100);
+
   // Обработчик нажатия Enter (без Shift)
   textArea.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      sendMessage(socket, currentUser, targetUser);
+      debouncedSend();
     }
   });
 
@@ -217,4 +251,17 @@ export function setupMessageHandlers(
       sendMessage(socket, currentUser, targetUser);
     });
   }
+}
+
+// Функция debounce для оптимизации
+function debounce(function_: Function, wait: number): Function {
+  let timeout: NodeJS.Timeout;
+  return function executedFunction(...arguments_: any[]) {
+    const later = () => {
+      clearTimeout(timeout);
+      function_(...arguments_);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
 }

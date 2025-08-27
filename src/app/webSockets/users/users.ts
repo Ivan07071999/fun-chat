@@ -55,8 +55,8 @@ export async function getAllUsers(ws: WebSocket): Promise<IUser[]> {
 
 export function renderUsersList(
   users: IUser[],
-  currentUserParam: IUser,
-  socketParam: WebSocket
+  currentUserParameter: IUser,
+  socketParameter: WebSocket
 ): void {
   const userListContainer = document.querySelector('#users');
   if (!userListContainer) {
@@ -70,7 +70,9 @@ export function renderUsersList(
   list.classList.add('users-list');
 
   for (const user of users) {
-    const listItem = createUserItem(user, currentUserParam, socketParam);
+    const listItem = createUserItem(
+      user, currentUserParameter, socketParameter
+    );
     list.append(listItem);
   }
 
@@ -79,8 +81,8 @@ export function renderUsersList(
 
 function createUserItem(
   user: IUser,
-  currentUserParam: IUser,
-  socketParam: WebSocket
+  currentUserParameter: IUser,
+  socketParameter: WebSocket
 ): HTMLLIElement {
   const listItem = document.createElement('li');
   listItem.classList.add('user-item');
@@ -94,7 +96,7 @@ function createUserItem(
   userName.textContent = user.login;
 
   listItem.addEventListener('click', () => {
-    handleUserClick(currentUserParam, user, socketParam);
+    handleUserClick(currentUserParameter, user, socketParameter);
   });
 
   listItem.append(statusIndicator, userName);

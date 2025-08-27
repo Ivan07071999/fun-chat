@@ -5,13 +5,17 @@ import {
   saveMessage,
   updateMessageStatus,
   updateMessageText,
+  sentMessagesMap,
   type IMessage,
   type IUser,
+  getMessages,
 } from '../../index';
 
 export let currentUser: IUser | null = null;
 export let targetUser: IUser | null = null;
 export let socket: WebSocket | null = null;
+
+export const activeDialogs = new Map<string, string>();
 
 // Функция для установки текущего пользователя
 export function setCurrentUser(user: IUser): void {
@@ -103,42 +107,49 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
 
       switch (response.type) {
       case 'MSG_SENDED_FROM_SERVER': {
-        console.log(
-          '🔄 Обработка входящего сообщения (SENDED_FROM_SERVER):',
-          response.payload.message
-        );
+        console.log('🔄 Обработка входящего сообщения (SENDED_FROM_SERVER):',
+          response.payload.message);
         handleIncomingMessage(response.payload.message);
         break;
       }
       case 'MSG_SEND': {
-        console.log(
-          '🔄 Обработка входящего сообщения (MSG_SEND):',
-          response.payload.message
-        );
+        console.log('🔄 Обработка входящего сообщения (MSG_SEND):',
+          response.payload.message);
         handleIncomingMessage(response.payload.message);
         break;
       }
       case 'MSG_READED': {
-        console.log(
-          '📖 Обработка уведомления о прочтении:',
-          response.payload.message.id
-        );
+        console.log('📖 Обработка уведомления о прочтении:',
+          response.payload.message.id);
         updateMessageStatus(response.payload.message.id, 'readed');
         break;
       }
       case 'MSG_DELIVERED': {
         console.log(
-          '📬 Обработка уведомления о доставке:',
-          response.payload.message.id
-        );
+          '📬 Обработка уведомления о доставке:', response.payload.message.id);
         updateMessageStatus(response.payload.message.id, 'delivered');
         break;
       }
+      case 'CHAT_ACTIVE': {
+        console.log('💬 Чат активен у пользователя:', response.payload.user);
+        // Если получатель открыл чат
+        //  с отправителем, отправляем уведомления о прочтении
+        if (response.payload.user === targetUser?.login &&
+           response.payload.withUser === currentUser?.login) {
+          console.log(
+            `📖 Получатель открыл
+             чат с отправителем, отправляем уведомления о прочтении`);
+          sendReadReceiptsForActiveDialog();
+        }
+        break;
+      }
+      case 'CHAT_INACTIVE': {
+        console.log('💬 Чат неактивен у пользователя:', response.payload.user);
+        break;
+      }
       case 'MSG_EDITED_FROM_SERVER': {
-        console.log(
-          '✏️ Обработка отредактированного сообщения:',
-          response.payload.message
-        );
+        console.log('✏️ Обработка отредактированного сообщения:',
+          response.payload.message);
         updateMessageText(
           response.payload.message.id,
           response.payload.message.text
@@ -147,26 +158,18 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'MSG_DELETED_FROM_SERVER': {
         console.log(
-          '🗑️ Обработка удаленного сообщения:',
-          response.payload.message.id
-        );
+          '🗑️ Обработка удаленного сообщения:', response.payload.message.id);
         removeMessage(response.payload.message.id);
         break;
       }
       case 'USER_EXTERNAL_LOGIN': {
-        console.log(
-          '👤 Пользователь вошел в систему:',
-          response.payload.user
-        );
+        console.log('👤 Пользователь вошел в систему:', response.payload.user);
         updateUserStatus(response.payload.user.login, true);
         addNewUserToList(response.payload.user);
         break;
       }
       case 'USER_EXTERNAL_LOGOUT': {
-        console.log(
-          '👤 Пользователь вышел из системы:',
-          response.payload.user
-        );
+        console.log('👤 Пользователь вышел из системы:', response.payload.user);
         updateUserStatus(response.payload.user.login, false);
         break;
       }
@@ -191,7 +194,6 @@ function handleIncomingMessage(message: IMessage): void {
   // Проверяем, относится ли сообщение к текущему диалогу
   if (!currentUser || !targetUser) {
     console.log('⚠️ Текущий пользователь или собеседник не установлены');
-    // Показываем уведомление о новом сообщении
     showNewMessageNotification(message.from, message.text);
     return;
   }
@@ -214,18 +216,57 @@ function handleIncomingMessage(message: IMessage): void {
   );
 
   if (isRelatedToCurrentDialog) {
-    console.log('✅ Добавляем сообщение в чат');
+    console.log('✅ Сообщение относится к текущему диалогу');
 
     // Определяем, исходящее ли сообщение
     const isOutgoing = message.from === currentUser.login;
 
+    // Если это исходящее сообщение,
+    //  проверяем, не является ли оно ответом на отправленное
+    if (isOutgoing) {
+      // Ищем сообщение в хранилище отправленных сообщений
+      for (const [temporaryId, sentMessage] of sentMessagesMap) {
+        // Проверяем по содержимому и времени (с допуском в 1 секунду)
+        if (
+          sentMessage.text === message.text &&
+          Math.abs(sentMessage.datetime - message.datetime) <= 1000
+        ) {
+          console.log('🔄 Найдено отправленное сообщение, обновляем');
+
+          // Удаляем из хранилища отправленных сообщений
+          sentMessagesMap.delete(temporaryId);
+
+          // Находим элемент по временному ID
+          const element = document.querySelector(
+            `[data-message-id="${temporaryId}"]`
+          );
+          if (element) {
+            // Обновляем ID на серверный
+            element.dataset.messageId = message.id;
+
+            // Обновляем статус
+            const statusElement = element.querySelector('.message-status');
+            if (statusElement) {
+              if (message.status.isReaded) {
+                statusElement.textContent = '✓✓';
+                statusElement.classList.remove('delivered');
+                statusElement.classList.add('readed');
+              } else if (message.status.isDelivered) {
+                statusElement.textContent = '✓';
+                statusElement.classList.remove('readed');
+                statusElement.classList.add('delivered');
+              }
+            }
+
+            console.log('✅ Сообщение обновлено');
+            return;
+          }
+        }
+      }
+    }
+
     // Добавляем сообщение в область чата
     addMessageToArea(message, isOutgoing);
-
-    // Если это входящее сообщение, отправляем уведомление о прочтении
-    if (message.from === targetUser.login && !message.status.isReaded) {
-      sendReadReceipt(message.id);
-    }
 
     // Показываем уведомление, если чат не активен
     if (!isChatActive()) {
@@ -233,30 +274,8 @@ function handleIncomingMessage(message: IMessage): void {
     }
   } else {
     console.log('⚠️ Сообщение не относится к текущему диалогу');
-    // Показываем уведомление о новом сообщении
     showNewMessageNotification(message.from, message.text);
   }
-}
-
-// Функция для отправки уведомления о прочтении
-function sendReadReceipt(messageId: string): void {
-  if (!socket) {
-    console.error('❌ WebSocket соединение не установлено');
-    return;
-  }
-
-  const request = {
-    id: `msg_read_${Date.now()}`,
-    type: 'MSG_READED',
-    payload: {
-      message: {
-        id: messageId,
-      },
-    },
-  };
-
-  console.log('📖 Отправка уведомления о прочтении:', request);
-  socket.send(JSON.stringify(request));
 }
 
 // Функция для показа уведомления о новом сообщении
@@ -273,17 +292,24 @@ function showNewMessageNotification(sender: string, text: string): void {
 
   // Показываем уведомление в интерфейсе
   const notification = document.createElement('div');
-  notification.className = 'new-message-notification';
-  notification.innerHTML = `
-    <strong>${sender}:</strong> ${text.slice(0, 50)}${text.length > 50 ? '...' : ''}
-  `;
+  notification.classList.add('new-message-notification');
+
+  const senderStrong = document.createElement('strong');
+  senderStrong.textContent = `${sender}: `;
+
+  const messageText = document.createTextNode(
+    `${text.slice(0, 50)}${text.length > 50 ? '...' : ''}`
+  );
+
+  // Собираем всё вместе
+  notification.append(senderStrong, messageText);
 
   document.body.append(notification);
 
   // Удаляем уведомление через 5 секунд
   setTimeout(() => {
     notification.remove();
-  }, 5000);
+  }, 3000);
 }
 
 export function checkWebSocketConnection(): boolean {
@@ -346,4 +372,84 @@ export function debugCurrentState(): void {
   console.log(' - Собеседник:', targetUser);
   console.log(' - WebSocket соединение:', socket?.readyState);
   console.log(' - Сообщения в хранилище:', messageStore);
+}
+
+export function debugMessageStatuses(): void {
+  if (!currentUser || !targetUser) {
+    console.log('⚠️ Текущий пользователь или собеседник не установлены');
+    return;
+  }
+
+  console.log('🔍 Отладка статусов сообщений:');
+  console.log('👤 Текущий пользователь:', currentUser.login);
+  console.log('👤 Собеседник:', targetUser.login);
+
+  const messages = getMessages(currentUser.login, targetUser.login);
+  for (const message of messages) {
+    console.log(`📨 Сообщение ${message.id}:`);
+    console.log(`   Текст: ${message.text}`);
+    console.log(`   От: ${message.from}, Кому: ${message.to}`);
+    console.log(
+      `Статус: доставлено=${
+        message.status.isDelivered
+      }, прочитано=${message.status.isReaded}`
+    );
+
+    const element = document.querySelector(`[data-message-id="${message.id}"]`);
+    if (element) {
+      const statusElement = element.querySelector('.message-status');
+      if (statusElement) {
+        console.log(`   Статус в DOM: ${statusElement.textContent}`);
+      } else {
+        console.log('   Статус в DOM: не найден');
+      }
+    } else {
+      console.log('   Элемент в DOM: не найден');
+    }
+  }
+}
+
+export function sendReadReceiptsForActiveDialog(): void {
+  if (!currentUser || !targetUser || !socket) {
+    return;
+  }
+
+  console.log(
+    '📖 Отправка уведомлений о прочтении всех непрочитанных сообщений'
+  );
+
+  // Получаем все сообщения в текущем диалоге
+  const messages = getMessages(currentUser.login, targetUser.login);
+
+  // Отправляем уведомления
+  //  о прочтении для всех непрочитанных входящих сообщений
+
+  for (const message of messages) {
+    if (message.from === targetUser.login && !message.status.isReaded) {
+      console.log(
+        `📖 Отправка уведомления о прочтении сообщения: ${message.id}`
+      );
+      sendReadReceipt(message.id);
+    }
+  }
+}
+
+export function sendReadReceipt(messageId: string): void {
+  if (!socket) {
+    console.error('❌ WebSocket соединение не установлено');
+    return;
+  }
+
+  const request = {
+    id: `msg_read_${Date.now()}`,
+    type: 'MSG_READED',
+    payload: {
+      message: {
+        id: messageId,
+      },
+    },
+  };
+
+  console.log('📖 Отправка уведомления о прочтении:', request);
+  socket.send(JSON.stringify(request));
 }

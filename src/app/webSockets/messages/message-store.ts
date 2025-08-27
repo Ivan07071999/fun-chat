@@ -20,9 +20,9 @@ export function saveMessage(message: IMessage): void {
   }
 
   // Проверяем, есть ли уже такое сообщение
-  const exists = messageStore[key].some(msg => msg.id === message.id);
+  const exists = messageStore[key].some(message_ => message_.id === message.id);
 
-  if (!exists) {
+  if (exists === false) {
     messageStore[key].push(message);
     console.log('✅ Сообщение сохранено в хранилище');
   } else {
