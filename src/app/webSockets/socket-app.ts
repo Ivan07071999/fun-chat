@@ -1,7 +1,5 @@
 import {
-  clearList,
   connectToServer,
-  createChatWindow,
   getAllUsers,
   performLogin,
   renderUsersList,
@@ -84,8 +82,8 @@ export function initializeApp(): void {
       setWebSocket(socketInstance);
 
       // Выполняем вход
-      clearList();
-      createChatWindow(login);
+      // clearList();
+      // createChatWindow(login);
       await performLogin(socketInstance, login, password);
       await afterLogin(socketInstance, currentUserInstance);
       console.log('✅ Инициализация завершена');

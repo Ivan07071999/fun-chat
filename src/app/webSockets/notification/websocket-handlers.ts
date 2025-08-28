@@ -12,7 +12,10 @@ import {
   removeMessageFromDOM,
   renderUsersList,
   getAllUsers,
-  searchUser,
+  sendMessage,
+  resetInterface,
+  clearList,
+  createChatWindow,
 } from '../../index';
 
 export let currentUser: IUser | null = null;
@@ -126,7 +129,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         handleIncomingMessage(response.payload.message);
         break;
       }
-      case 'MSG_READED': {
+      case 'MSG_READ': {
         console.log(
           '📖 Обработка уведомления о прочтении:',
           response.payload.message.id
@@ -134,7 +137,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         updateMessageStatus(response.payload.message.id, 'readed');
         break;
       }
-      case 'MSG_DELIVERED': {
+      case 'MSG_DELIVER': {
         console.log(
           '📬 Обработка уведомления о доставке:',
           response.payload.message.id
@@ -142,35 +145,21 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         updateMessageStatus(response.payload.message.id, 'delivered');
         break;
       }
-      case 'CHAT_ACTIVE': {
-        console.log('💬 Чат активен у пользователя:', response.payload.user);
-        // Если получатель открыл чат
-        //  с отправителем, отправляем уведомления о прочтении
-        if (
-          response.payload.user === targetUser?.login &&
-            response.payload.withUser === currentUser?.login
-        ) {
-          console.log(
-            `📖 Получатель открыл
-             чат с отправителем, отправляем уведомления о прочтении`
-          );
-          sendReadReceiptsForActiveDialog();
-        }
-        break;
-      }
-      case 'CHAT_INACTIVE': {
-        console.log(
-          '💬 Чат неактивен у пользователя:',
-          response.payload.user
-        );
-        break;
-      }
       case 'MSG_DELETE': {
         removeMessageFromDOM(response.payload.message.id);
         break;
       }
       case 'USER_LOGOUT': {
-        console.log('Пользователь покинул чат');
+        console.log('Пользователь покинул чат БЛЯЯЯ');
+        // refreshUserList(socket, currentUser);
+        updateUserStatus(currentUser?.login, false);
+        resetInterface();
+        break;
+      }
+      case 'USER_LOGIN': {
+        console.log('Пользователь вошел чат УРАААА');
+        clearList();
+        createChatWindow(currentUser?.login);
         break;
       }
       case 'MSG_EDITED_FROM_SERVER': {
@@ -182,7 +171,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.payload.message.id,
           response.payload.message.text
         );
-        removeMessageFromDOM(response.payload.message.id);
+
         break;
       }
       case 'MSG_DELETED_FROM_SERVER': {

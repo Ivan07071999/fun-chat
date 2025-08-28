@@ -1,4 +1,4 @@
-import { logoutUser, sendAndWaitResponse, updateUserStatus, type IUser, clearList, appendTo, } from '../../index';
+import { logoutUser, sendAndWaitResponse, type IUser, clearList, appendTo, } from '../../index';
 export async function handleLogout(
   socket: WebSocket,
   currentUser: IUser
@@ -14,18 +14,11 @@ export async function handleLogout(
         `✅ Пользователь ${currentUser.login} успешно вышел из системы`
       );
 
-      // Обновляем интерфейс
-      updateUserStatus(currentUser.login, false);
-      resetInterface();
-
       // Закрываем WebSocket соединение
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.close();
         console.log('🔌 WebSocket соединение закрыто');
       }
-
-      // Сбрасываем глобальные переменные
-      // resetAppState();
 
       console.log('Пользователь вышел');
     } else if (response.type === 'ERROR') {
@@ -43,7 +36,7 @@ export function renderCompanionStatus(): void {
   }
 }
 
-function resetInterface(): void {
+export function resetInterface(): void {
   clearList();
   appendTo();
 }
