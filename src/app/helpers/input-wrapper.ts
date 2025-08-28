@@ -21,10 +21,13 @@ export function createWrapperElement(
   inputMinLength: number,
   inputMaxLength: number,
   inputPattern: string,
-  inputTitle: string
+  inputTitle: string,
+  errorsArea: string,
 ): HTMLDivElement {
   const wrapper: HTMLDivElement = document.createElement('div');
+  const errorMessage: HTMLDivElement = document.createElement('div');
   wrapper.classList.add('field-container');
+  errorMessage.classList.add(errorsArea);
 
   const input: HTMLInputElement = createInputElement(
     ID,
@@ -38,7 +41,7 @@ export function createWrapperElement(
   const label: HTMLLabelElement = createLabelElement(ID, labelText);
 
   wrapper.append(label);
-  wrapper.append(input);
+  wrapper.append(input, errorMessage);
 
   return wrapper;
 }
@@ -61,7 +64,8 @@ export function createFieldsetElement(): HTMLFieldSetElement {
     LOGIN_MIN_LENGTH,
     LOGIN_MAX_LENGTH,
     LOGIN_PATTERN,
-    LOGIN_TITLE
+    LOGIN_TITLE,
+    'login-error'
   );
   const passwordWrapper = createWrapperElement(
     'password',
@@ -71,7 +75,8 @@ export function createFieldsetElement(): HTMLFieldSetElement {
     PASSWORD_MIN_LENGTH,
     PASSWORD_MAX_LENGTH,
     PASSWORD_PATTERN,
-    PASSWORD_TITLE
+    PASSWORD_TITLE,
+    'password-error'
   );
 
   fieldset.append(legend);

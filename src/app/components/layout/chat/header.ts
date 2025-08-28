@@ -22,7 +22,7 @@ export function appendToHeader(user: string): HTMLHeadElement {
     'Exit',
     'button',
     () => {
-      if (socket) {
+      if (socket && currentUser) {
         handleLogout(socket, currentUser);
       }
     }

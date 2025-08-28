@@ -82,11 +82,33 @@ export function initializeApp(): void {
       setWebSocket(socketInstance);
 
       // Выполняем вход
-      // clearList();
-      // createChatWindow(login);
-      await performLogin(socketInstance, login, password);
-      await afterLogin(socketInstance, currentUserInstance);
-      console.log('✅ Инициализация завершена');
+
+      // await performLogin(socketInstance, login, password);
+      // await afterLogin(socketInstance, currentUserInstance);
+
+      const loginSuccess = await performLogin(socketInstance, login, password);
+
+      // Только при успешном входе продолжаем выполнение
+      if (loginSuccess) {
+        console.log('✅ Вход выполнен успешно, инициализация чата...');
+
+        await afterLogin(socketInstance, currentUserInstance);
+        console.log('✅ Инициализация завершена');
+      } else {
+        console.log('❌ Вход в систему не выполнен');
+
+        // Сбрасываем состояние при неудачном входе
+        setCurrentUser(null);
+        setWebSocket(null);
+
+        // Очищаем поля формы
+        loginInput.value = '';
+        passwordInput.value = '';
+
+        // Фокус на поле логина для повторной попытки
+        loginInput.focus();
+      }
+      console.log('✅ Инициализация завершенаааа');
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);
     }

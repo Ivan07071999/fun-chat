@@ -31,6 +31,12 @@ export function logoutUser(
 
 export function handleAuthResponse(response: AuthResponse): void {
   const { type, payload } = response;
+  // if (type === 'ERROR') {
+  //   console.error(`❌ Ошибка аутентификации: ${payload.error}`);
+
+  //   handlingErrors(payload.error);
+  //   return;
+  // }
 
   if (type === 'USER_LOGIN' || type === 'USER_LOGOUT') {
     const { login, isLogined } = payload.user;
@@ -46,11 +52,5 @@ export function handleAuthResponse(response: AuthResponse): void {
       console.log('📋 Запрос списка активных пользователей...');
     }
     return;
-  }
-
-  if (type === 'ERROR') {
-    console.error(`❌ Ошибка аутентификации: ${payload.error}`);
-
-    handlingErrors(payload.error);
   }
 }

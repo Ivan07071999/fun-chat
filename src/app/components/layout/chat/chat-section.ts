@@ -48,75 +48,12 @@ export function createCompanionInformation(
   return companionWrapper;
 }
 
-// export function createCompanionInformation(user: IUser): void {
-//   const companionInfo = document.querySelector('#companion-info');
-//   if (!companionInfo) {
-//     console.error('❌ Контейнер для информации о собеседнике не найден');
-//     return;
-//   }
-
-//   companionInfo.innerHTML = '';
-
-//   // Индикатор статуса
-//   const statusIndicator = document.createElement('span');
-//   // const statusClass = user.isLogined ? 'status-online' : 'status-offline';
-//   statusIndicator.classList.add('status-indicator');
-
-//   // Имя пользователя
-//   const userName = document.createElement('span');
-//   userName.classList.add('companion-name');
-//   userName.textContent = user.login;
-
-//   // Статус текстом
-//   const statusText = document.createElement('span');
-//   statusText.classList.add('companion-status');
-//   statusText.textContent = user.isLogined ? ' (онлайн)' : ' (офлайн)';
-
-//   companionInfo.append(statusIndicator, userName, statusText);
-// }
-
 export function createMessageArea(): HTMLDivElement {
   const messageArea: HTMLDivElement = document.createElement('div');
   messageArea.classList.add('message-area');
 
   return messageArea;
 }
-
-// export function createMessagesArea(messages: IMessage[]): void {
-//   const messagesArea = document.querySelector('#messages-area');
-//   if (!messagesArea) {
-//     console.error('❌ Контейнер для сообщений не найден');
-//     return;
-//   }
-
-//   messagesArea.innerHTML = '';
-
-//   messages.forEach(message => {
-//     const messageElement = document.createElement('div');
-//     messageElement.classList.add('message');
-
-//     // Определяем тип сообщения (входящее/исходящее)
-//     const isIncoming = message.from !== getCurrentUser()?.login;
-//     messageElement.classList.add(isIncoming ? 'incoming' : 'outgoing');
-
-//     // Текст сообщения
-//     const messageText = document.createElement('div');
-//     messageText.classList.add('message-text');
-//     messageText.textContent = message.text;
-
-//     // Время сообщения
-//     const messageTime = document.createElement('div');
-//     messageTime.classList.add('message-time');
-//     messageTime.textContent =
-// new Date(message.datetime).toLocaleTimeString();
-
-//     messageElement.append(messageText, messageTime);
-//     messagesArea.append(messageElement);
-//   });
-
-//   // Прокручиваем вниз
-//   messagesArea.scrollTop = messagesArea.scrollHeight;
-// }
 
 export function createMessageInput(): HTMLDivElement {
   const messageInputWrapper: HTMLDivElement = document.createElement('div');

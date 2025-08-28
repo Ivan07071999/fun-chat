@@ -12,7 +12,6 @@ import {
   removeMessageFromDOM,
   renderUsersList,
   getAllUsers,
-  sendMessage,
   resetInterface,
   clearList,
   createChatWindow,
@@ -25,17 +24,17 @@ export let socket: WebSocket | null = null;
 export const activeDialogs = new Map<string, string>();
 
 // Функция для установки текущего пользователя
-export function setCurrentUser(user: IUser): void {
+export function setCurrentUser(user: IUser | null): void {
   currentUser = user;
 }
 
 // Функция для установки целевого пользователя
-export function setTargetUser(user: IUser): void {
+export function setTargetUser(user: IUser | null): void {
   targetUser = user;
 }
 
 // Функция для установки WebSocket соединения
-export function setWebSocket(ws: WebSocket): void {
+export function setWebSocket(ws: WebSocket | null): void {
   socket = ws;
 }
 

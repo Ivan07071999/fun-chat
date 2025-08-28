@@ -22,3 +22,15 @@ fieldset {
   display: flex;
   flex-direction: column;
 }
+
+.login-error {
+  margin: 2px 0px;
+  font-size: 0.7rem;
+  color: rgb(196, 4, 4);
+}
+
+.password-error {
+  margin: 2px 0px;
+  font-size: 0.7rem;
+  color: rgb(196, 4, 4);
+}
