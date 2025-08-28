@@ -1,4 +1,4 @@
-import { currentUser, sendReadReceipt, socket, type IMessage, type IUser } from '../../index';
+import { currentUser, deleteMessage, sendReadReceipt, socket, type IMessage, type IUser } from '../../index';
 
 export const sentMessagesMap = new Map<string, IMessage>();
 
@@ -174,47 +174,47 @@ export function addMessageToArea(
 }
 
 // Функция для удаления сообщения
-export async function deleteMessage(messageId: string): Promise<void> {
-  if (!socket || !currentUser) {
-    console.error('❌ Нет активного соединения или пользователя');
-    return;
-  }
+// export async function deleteMessage(messageId: string): Promise<void> {
+//   if (!socket || !currentUser) {
+//     console.error('❌ Нет активного соединения или пользователя');
+//     return;
+//   }
 
-  try {
-    const request = {
-      id: `msg_delete_${Date.now()}`,
-      type: 'MSG_DELETE',
-      payload: {
-        message: {
-          id: messageId,
-        },
-      },
-    };
+//   try {
+//     const request = {
+//       id: `msg_delete_${Date.now()}`,
+//       type: 'MSG_DELETE',
+//       payload: {
+//         message: {
+//           id: messageId,
+//         },
+//       },
+//     };
 
-    // Отправляем запрос на удаление
-    socket.send(JSON.stringify(request));
+//     // Отправляем запрос на удаление
+//     socket.send(JSON.stringify(request));
 
-    // Находим элемент сообщения и помечаем как удаленное
-    const messageElement = document.querySelector<HTMLElement>(
-      `[data-message-id="${messageId}"]`
-    );
-    if (messageElement) {
-      messageElement.style.opacity = '0.5';
-      messageElement.style.textDecoration = 'line-through';
+//     // Находим элемент сообщения и помечаем как удаленное
+//     const messageElement = document.querySelector<HTMLElement>(
+//       `[data-message-id="${messageId}"]`
+//     );
+//     if (messageElement) {
+//       messageElement.style.opacity = '0.5';
+//       messageElement.style.textDecoration = 'line-through';
 
-      // Добавляем индикатор удаления
-      const deleteIndicator = document.createElement('span');
-      deleteIndicator.classList.add('deleted-indicator');
-      deleteIndicator.textContent = ' (удалено)';
-      messageElement.append(deleteIndicator);
-    }
+//       // Добавляем индикатор удаления
+//       const deleteIndicator = document.createElement('span');
+//       deleteIndicator.classList.add('deleted-indicator');
+//       deleteIndicator.textContent = ' (удалено)';
+//       messageElement.append(deleteIndicator);
+//     }
 
-    console.log(`✅ Запрос на удаление сообщения отправлен`);
-  } catch (error) {
-    console.error('❌ Ошибка при удалении сообщения:', error);
-    alert(`Ошибка удаления: ${error.message}`);
-  }
-}
+//     console.log(`✅ Запрос на удаление сообщения отправлен`);
+//   } catch (error) {
+//     console.error('❌ Ошибка при удалении сообщения:', error);
+//     alert(`Ошибка удаления: ${error.message}`);
+//   }
+// }
 
 export function setupMessageHandlers(
   socket: WebSocket,

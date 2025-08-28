@@ -1,4 +1,4 @@
-import { createButtonElement } from '../../../index';
+import { createButtonElement, handleLogout, currentUser, socket } from '../../../index';
 
 export function createHeader(): HTMLHeadElement {
   const header: HTMLHeadElement = document.createElement('header');
@@ -21,7 +21,11 @@ export function appendToHeader(user: string): HTMLHeadElement {
     'button-header',
     'Exit',
     'button',
-    () => {}
+    () => {
+      if (socket) {
+        handleLogout(socket, currentUser);
+      }
+    }
   );
 
   header.append(headElement, headerButton);

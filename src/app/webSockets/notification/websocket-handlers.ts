@@ -9,6 +9,7 @@ import {
   type IMessage,
   type IUser,
   getMessages,
+  removeMessageFromDOM,
 } from '../../index';
 
 export let currentUser: IUser | null = null;
@@ -147,6 +148,14 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         console.log('💬 Чат неактивен у пользователя:', response.payload.user);
         break;
       }
+      case 'MSG_DELETE': {
+        removeMessageFromDOM(response.payload.message.id);
+        break;
+      }
+      case 'USER_LOGOUT': {
+        console.log('Пользователь покинул чат');
+        break;
+      }
       case 'MSG_EDITED_FROM_SERVER': {
         console.log('✏️ Обработка отредактированного сообщения:',
           response.payload.message);
@@ -154,6 +163,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.payload.message.id,
           response.payload.message.text
         );
+        removeMessageFromDOM(response.payload.message.id);
         break;
       }
       case 'MSG_DELETED_FROM_SERVER': {
