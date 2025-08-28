@@ -8,6 +8,7 @@ export interface IBaseMessage<TPayload = unknown> {
 // Пользователь
 export interface IUser {
   login: string;
+  password?: string;
   isLogined: boolean;
 }
 

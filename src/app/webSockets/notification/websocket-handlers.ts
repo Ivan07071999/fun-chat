@@ -10,6 +10,9 @@ import {
   type IUser,
   getMessages,
   removeMessageFromDOM,
+  renderUsersList,
+  getAllUsers,
+  searchUser,
 } from '../../index';
 
 export let currentUser: IUser | null = null;
@@ -108,26 +111,34 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
 
       switch (response.type) {
       case 'MSG_SENDED_FROM_SERVER': {
-        console.log('🔄 Обработка входящего сообщения (SENDED_FROM_SERVER):',
-          response.payload.message);
+        console.log(
+          '🔄 Обработка входящего сообщения (SENDED_FROM_SERVER):',
+          response.payload.message
+        );
         handleIncomingMessage(response.payload.message);
         break;
       }
       case 'MSG_SEND': {
-        console.log('🔄 Обработка входящего сообщения (MSG_SEND):',
-          response.payload.message);
+        console.log(
+          '🔄 Обработка входящего сообщения (MSG_SEND):',
+          response.payload.message
+        );
         handleIncomingMessage(response.payload.message);
         break;
       }
       case 'MSG_READED': {
-        console.log('📖 Обработка уведомления о прочтении:',
-          response.payload.message.id);
+        console.log(
+          '📖 Обработка уведомления о прочтении:',
+          response.payload.message.id
+        );
         updateMessageStatus(response.payload.message.id, 'readed');
         break;
       }
       case 'MSG_DELIVERED': {
         console.log(
-          '📬 Обработка уведомления о доставке:', response.payload.message.id);
+          '📬 Обработка уведомления о доставке:',
+          response.payload.message.id
+        );
         updateMessageStatus(response.payload.message.id, 'delivered');
         break;
       }
@@ -135,17 +146,23 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         console.log('💬 Чат активен у пользователя:', response.payload.user);
         // Если получатель открыл чат
         //  с отправителем, отправляем уведомления о прочтении
-        if (response.payload.user === targetUser?.login &&
-           response.payload.withUser === currentUser?.login) {
+        if (
+          response.payload.user === targetUser?.login &&
+            response.payload.withUser === currentUser?.login
+        ) {
           console.log(
             `📖 Получатель открыл
-             чат с отправителем, отправляем уведомления о прочтении`);
+             чат с отправителем, отправляем уведомления о прочтении`
+          );
           sendReadReceiptsForActiveDialog();
         }
         break;
       }
       case 'CHAT_INACTIVE': {
-        console.log('💬 Чат неактивен у пользователя:', response.payload.user);
+        console.log(
+          '💬 Чат неактивен у пользователя:',
+          response.payload.user
+        );
         break;
       }
       case 'MSG_DELETE': {
@@ -157,8 +174,10 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         break;
       }
       case 'MSG_EDITED_FROM_SERVER': {
-        console.log('✏️ Обработка отредактированного сообщения:',
-          response.payload.message);
+        console.log(
+          '✏️ Обработка отредактированного сообщения:',
+          response.payload.message
+        );
         updateMessageText(
           response.payload.message.id,
           response.payload.message.text
@@ -168,19 +187,29 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'MSG_DELETED_FROM_SERVER': {
         console.log(
-          '🗑️ Обработка удаленного сообщения:', response.payload.message.id);
+          '🗑️ Обработка удаленного сообщения:',
+          response.payload.message.id
+        );
         removeMessage(response.payload.message.id);
         break;
       }
       case 'USER_EXTERNAL_LOGIN': {
-        console.log('👤 Пользователь вошел в систему:', response.payload.user);
+        console.log(
+          '👤 Пользователь вошел в систему:',
+          response.payload.user
+        );
         updateUserStatus(response.payload.user.login, true);
         addNewUserToList(response.payload.user);
+        refreshUserList(socket, currentUser);
         break;
       }
       case 'USER_EXTERNAL_LOGOUT': {
-        console.log('👤 Пользователь вышел из системы:', response.payload.user);
+        console.log(
+          '👤 Пользователь вышел из системы:',
+          response.payload.user
+        );
         updateUserStatus(response.payload.user.login, false);
+        refreshUserList(socket, currentUser);
         break;
       }
       default: {
@@ -462,4 +491,18 @@ export function sendReadReceipt(messageId: string): void {
 
   console.log('📖 Отправка уведомления о прочтении:', request);
   socket.send(JSON.stringify(request));
+}
+
+export async function refreshUserList(
+  socket: WebSocket,
+  currentUser: IUser
+): Promise<void> {
+  try {
+    console.log('🔄 Обновление списка пользователей...');
+    const allUsers = await getAllUsers(socket);
+    renderUsersList(allUsers, currentUser, socket);
+    console.log('✅ Список пользователей обновлен');
+  } catch (error) {
+    console.error('❌ Ошибка при обновлении списка пользователей:', error);
+  }
 }

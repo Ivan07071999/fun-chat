@@ -5,6 +5,7 @@ import {
   getAllUsers,
   performLogin,
   renderUsersList,
+  searchUser,
   setCurrentUser,
   setupWebSocketMessageHandler,
   setWebSocket,
@@ -20,6 +21,7 @@ async function afterLogin(
     const allUsers = await getAllUsers(socket);
     // Рендерим список пользователей с передачей текущего пользователя и сокета
     renderUsersList(allUsers, currentUser, socket);
+    searchUser();
   } catch (error) {
     console.error('❌ Ошибка при загрузке списка пользователей:', error);
   }
@@ -31,6 +33,8 @@ export function initializeApp(): void {
     console.error('❌ Форма регистрации не найдена');
     return;
   }
+
+  // Добавляем обработчик для кнопки выхода
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -63,6 +67,7 @@ export function initializeApp(): void {
 
       const currentUserInstance: IUser = {
         login,
+        password, // Сохраняем пароль
         isLogined: true,
       };
 
@@ -74,7 +79,6 @@ export function initializeApp(): void {
       createChatWindow(login);
       await performLogin(socketInstance, login, password);
       await afterLogin(socketInstance, currentUserInstance);
-
       console.log('✅ Инициализация завершена');
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);

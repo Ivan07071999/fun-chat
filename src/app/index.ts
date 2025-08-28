@@ -6,3 +6,4 @@ export * from './registration';
 export * from './webSockets';
 export * from './data';
 export * from './types';
+export * from './app';

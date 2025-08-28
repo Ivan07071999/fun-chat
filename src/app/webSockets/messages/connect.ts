@@ -198,4 +198,5 @@ function updateChatElement(targetUserParameter: IUser): void {
     companionStatus.textContent = status;
     areaText.textContent = '';
   }
+  console.log(targetUserParameter.isLogined, 'Статус пользователя');
 }

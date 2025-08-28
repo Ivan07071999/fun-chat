@@ -1,4 +1,4 @@
-import { currentUser, deleteMessage, sendReadReceipt, socket, type IMessage, type IUser } from '../../index';
+import { currentUser, deleteMessage, sendReadReceipt, socket, targetUser, type IMessage, type IUser } from '../../index';
 
 export const sentMessagesMap = new Map<string, IMessage>();
 
@@ -121,16 +121,22 @@ export function addMessageToArea(
     textElement.textContent = message.text;
 
     // Время сообщения
+    const timeAndName = document.createElement('div');
+    const nameElement = document.createElement('div');
     const timeElement = document.createElement('div');
     timeElement.classList.add('message-time');
+    nameElement.classList.add('message-name');
+    timeAndName.classList.add('tine-name-wrapper');
     timeElement.textContent = new Date(message.datetime).toLocaleTimeString();
+    timeAndName.append(nameElement, timeElement);
 
-    messageElement.append(textElement, timeElement);
+    messageElement.append(timeAndName, textElement);
 
     // Статус сообщения (для исходящих)
     if (isOutgoing) {
       const statusElement = document.createElement('div');
       statusElement.classList.add('message-status');
+      nameElement.textContent = `${currentUser?.login}`;
 
       if (message.status.isReaded) {
         statusElement.textContent = '✓✓';
@@ -141,6 +147,8 @@ export function addMessageToArea(
       }
 
       messageElement.append(statusElement);
+    } else {
+      nameElement.textContent = `${targetUser?.login}`;
     }
 
     // Кнопка удаления (для своих сообщений)
@@ -172,49 +180,6 @@ export function addMessageToArea(
     console.log('✅ Сообщение добавлено в область чата');
   });
 }
-
-// Функция для удаления сообщения
-// export async function deleteMessage(messageId: string): Promise<void> {
-//   if (!socket || !currentUser) {
-//     console.error('❌ Нет активного соединения или пользователя');
-//     return;
-//   }
-
-//   try {
-//     const request = {
-//       id: `msg_delete_${Date.now()}`,
-//       type: 'MSG_DELETE',
-//       payload: {
-//         message: {
-//           id: messageId,
-//         },
-//       },
-//     };
-
-//     // Отправляем запрос на удаление
-//     socket.send(JSON.stringify(request));
-
-//     // Находим элемент сообщения и помечаем как удаленное
-//     const messageElement = document.querySelector<HTMLElement>(
-//       `[data-message-id="${messageId}"]`
-//     );
-//     if (messageElement) {
-//       messageElement.style.opacity = '0.5';
-//       messageElement.style.textDecoration = 'line-through';
-
-//       // Добавляем индикатор удаления
-//       const deleteIndicator = document.createElement('span');
-//       deleteIndicator.classList.add('deleted-indicator');
-//       deleteIndicator.textContent = ' (удалено)';
-//       messageElement.append(deleteIndicator);
-//     }
-
-//     console.log(`✅ Запрос на удаление сообщения отправлен`);
-//   } catch (error) {
-//     console.error('❌ Ошибка при удалении сообщения:', error);
-//     alert(`Ошибка удаления: ${error.message}`);
-//   }
-// }
 
 export function setupMessageHandlers(
   socket: WebSocket,

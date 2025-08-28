@@ -1,25 +1,45 @@
-.message  {
- width: fit-content;
+.message {
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   background-color: #242424;
   border-radius: 1rem;
-  padding: 0.6rem;
+  padding: 0.6rem 1rem;
   box-sizing: border-box;
   margin-top: 0.5rem;
 }
 
 .message-text {
-  width: fit-content;
-  font-size: 1.3rem;
+  width: 100%;
+  font-size: 0.9rem;
+  border-radius: 0.6rem;
+  background-color: rgb(30, 31, 31);
+  padding: 6px 10px;
+  margin-top: 2px;
+}
+
+.tine-name-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.message-name {
+  font-size: 0.7rem;
 }
 
 .message-time {
   width: fit-content;
+  
   font-size: 0.7rem;
 }
 
 .message-status {
   width: fit-content;
   font-size: 0.6rem;
+  margin-left: auto;
 }
 
 .outgoing {
@@ -30,4 +50,10 @@
 .incoming {
   margin-right: auto;
   box-shadow: -2px 2px black;
+}
+
+.delete-button {
+  font-size: 0.7rem;
+  padding: 4px;
+  border: 1px solid black;
 }
