@@ -4,7 +4,6 @@ import {
   type IUserInactiveRequest,
   type UsersResponse,
   handleUserClick,
-  searchUser,
   sendAndWaitResponse,
 } from '../../index';
 

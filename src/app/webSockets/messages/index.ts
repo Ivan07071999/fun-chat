@@ -4,4 +4,3 @@ export * from './update-message-status';
 export * from './message.css';
 export * from './message-store';
 export * from './delete-message';
-

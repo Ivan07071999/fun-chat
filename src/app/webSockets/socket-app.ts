@@ -7,10 +7,13 @@ import {
   renderUsersList,
   searchUser,
   setCurrentUser,
+  setupSearchHandlers,
   setupWebSocketMessageHandler,
   setWebSocket,
   type IUser,
 } from '../index';
+
+export let searchHandlersInitialized: boolean = false;
 
 async function afterLogin(
   socket: WebSocket,
@@ -21,6 +24,12 @@ async function afterLogin(
     const allUsers = await getAllUsers(socket);
     // Рендерим список пользователей с передачей текущего пользователя и сокета
     renderUsersList(allUsers, currentUser, socket);
+
+    if (!searchHandlersInitialized) {
+      setupSearchHandlers();
+      searchHandlersInitialized = true;
+    }
+
     searchUser();
   } catch (error) {
     console.error('❌ Ошибка при загрузке списка пользователей:', error);
