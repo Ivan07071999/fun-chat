@@ -1,7 +1,6 @@
 import {
   addMessageToArea,
   handleUserClick,
-  removeMessage,
   saveMessage,
   updateMessageStatus,
   updateMessageText,
@@ -15,6 +14,7 @@ import {
   resetInterface,
   clearList,
   createChatWindow,
+  deleteMessage,
 } from '../../index';
 
 export let currentUser: IUser | null = null;
@@ -131,7 +131,8 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       case 'MSG_READ': {
         console.log(
           '📖 Обработка уведомления о прочтении:',
-          response.payload.message.id
+          response.payload.message.id,
+          response
         );
         updateMessageStatus(response.payload.message.id, 'readed');
         break;
@@ -145,6 +146,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         break;
       }
       case 'MSG_DELETE': {
+        console.log(response.payload.message.id, 'ID with delete');
         removeMessageFromDOM(response.payload.message.id);
         break;
       }
@@ -178,7 +180,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           '🗑️ Обработка удаленного сообщения:',
           response.payload.message.id
         );
-        removeMessage(response.payload.message.id);
+        deleteMessage(response.payload.message.id);
         break;
       }
       case 'USER_EXTERNAL_LOGIN': {
@@ -456,6 +458,7 @@ export function sendReadReceiptsForActiveDialog(): void {
       console.log(
         `📖 Отправка уведомления о прочтении сообщения: ${message.id}`
       );
+      message.status.isReaded = true;
       sendReadReceipt(message.id);
     }
   }
@@ -469,7 +472,7 @@ export function sendReadReceipt(messageId: string): void {
 
   const request = {
     id: `msg_read_${Date.now()}`,
-    type: 'MSG_READED',
+    type: 'MSG_READ',
     payload: {
       message: {
         id: messageId,

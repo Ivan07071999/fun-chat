@@ -158,6 +158,7 @@ export async function handleUserClick(
             );
             // Используем setTimeout, чтобы не блокировать UI
             setTimeout(() => {
+              console.log(message.id, 'ID СЩЩБЩЕНИЯЯЯЯЯЯЯ');
               sendReadReceipt(message.id);
             }, 0);
           }

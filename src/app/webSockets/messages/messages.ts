@@ -1,4 +1,13 @@
-import { currentUser, deleteMessage, sendReadReceipt, socket, targetUser, type IMessage, type IUser } from '../../index';
+import {
+  currentUser,
+  deleteMessage,
+  sendReadReceipt,
+  socket,
+  targetUser,
+  updateMessageStatus,
+  type IMessage,
+  type IUser,
+} from '../../index';
 
 export const sentMessagesMap = new Map<string, IMessage>();
 
@@ -24,12 +33,13 @@ export async function sendMessage(
 
   try {
     // Генерируем уникальный временный ID
-    const temporaryId =
-     `temp_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+    const temporaryId = `temp_${
+      Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
 
     // Формируем запрос на отправку сообщения
+    const requestId = `msg_send_${Date.now()}`;
     const request = {
-      id: `msg_send_${Date.now()}`,
+      id: requestId,
       type: 'MSG_SEND',
       payload: {
         message: {
@@ -60,6 +70,9 @@ export async function sendMessage(
 
     // Добавляем сообщение в область чата (оптимистичное обновление)
     addMessageToArea(messageObject, true);
+    // const serverMessage =
+    //   await waitForMessageResponse(socket, requestId, temporaryId);
+    waitForMessageResponse(socket, requestId, temporaryId, targetUser);
 
     // Отправляем сообщение на сервер
     socket.send(JSON.stringify(request));
@@ -68,26 +81,28 @@ export async function sendMessage(
     textArea.value = '';
 
     console.log(`✅ Сообщение отправлено ${targetUser.login}: ${text}`);
+    console.log(targetUser, 'в сетиииии?');
+    console.log(targetUser.login === targetUser?.login, 'хззззззз');
 
     // Если получатель онлайн и
     //  в активном диалоге с отправителем, отправляем уведомление о прочтении
-    if (targetUser.isLogined && targetUser.login === targetUser?.login) {
-      console.log('👤 Получатель онлайн, отправляем уведомление о прочтении');
-      // Используем setTimeout, чтобы не блокировать UI
-      setTimeout(() => {
-        sendReadReceipt(temporaryId);
-      }, 0);
-    }
+    // if (targetUser.isLogined /* && targetUser.login === targetUser?.login*/) {
+    //   console.log('👤 Получатель онлайн, отправляем уведомление о прочтении');
+    //   // Используем setTimeout, чтобы не блокировать UI
+    //   setTimeout(() => {
+    //     console.log(messageObject.id);
+    //     // updateMessageStatus(messageObject.id, 'readed');
+    //     sendReadReceipt(temporaryId);
+    //   }, 0);
+    // }
+    waitForMessageResponse(socket, requestId, temporaryId, targetUser);
   } catch (error) {
     console.error('❌ Ошибка при отправке сообщения:', error);
     alert(`Ошибка отправки: ${error.message}`);
   }
 }
 
-export function addMessageToArea(
-  message: IMessage,
-  isOutgoing: boolean = false
-): void {
+export function addMessageToArea(message: IMessage, isOutgoing: boolean): void {
   console.log('📨 Добавление сообщения в область чата:', message);
   console.log('🔄 isOutgoing:', isOutgoing);
 
@@ -157,7 +172,9 @@ export function addMessageToArea(
       deleteButton.classList.add('delete-button');
       deleteButton.textContent = '✕';
       deleteButton.addEventListener('click', () => {
-        deleteMessage(message.id);
+        const id = messageElement.dataset.messageId?.toString();
+        console.log(id, 'IDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD');
+        deleteMessage(id);
       });
       messageElement.append(deleteButton);
     }
@@ -179,6 +196,7 @@ export function addMessageToArea(
 
     console.log('✅ Сообщение добавлено в область чата');
   });
+  console.log(sentMessagesMap);
 }
 
 export function setupMessageHandlers(
@@ -229,4 +247,99 @@ function debounce(function_: Function, wait: number): Function {
     clearTimeout(timeout);
     timeout = setTimeout(later, wait);
   };
+}
+
+function waitForMessageResponse(
+  socket: WebSocket,
+  requestId: string,
+  temporaryId: string,
+  targetUser: IUser
+): void {
+  const timeout = setTimeout(() => {
+    console.warn(
+      `⚠️ Тайм-аут ожидания ответа для сообщения с временным ID: ${temporaryId}`
+    );
+    sentMessagesMap.delete(temporaryId);
+  }, 10_000); // 10 секунд тайм-аут
+
+  const messageHandler = (event: MessageEvent) => {
+    try {
+      const response = JSON.parse(event.data);
+
+      // Проверяем, является ли это ответом на наш запрос
+      if (response.id === requestId) {
+        clearTimeout(timeout);
+        socket.removeEventListener('message', messageHandler);
+
+        if (response.type === 'MSG_SEND' && response.payload.message) {
+          console.log(
+            `✅ Получен ответ для сообщения с временным ID: ${temporaryId}`
+          );
+          console.log(
+            `🔄 Обновляем ID на реальный: ${response.payload.message.id}`
+          );
+
+          // Обновляем ID в DOM
+          const messageElement = document.querySelector(
+            `[data-message-id="${temporaryId}"]`
+          );
+          if (messageElement) {
+            messageElement.dataset.messageId = response.payload.message.id;
+            console.log(
+              `✅ ID сообщения в DOM обновлен на: ${response.payload.message.id}`
+            );
+          }
+
+          // Обновляем ID в хранилище отправленных сообщений
+          const sentMessage = sentMessagesMap.get(temporaryId);
+          if (sentMessage) {
+            sentMessage.id = response.payload.message.id;
+            sentMessagesMap.delete(temporaryId);
+            sentMessagesMap.set(response.payload.message.id, sentMessage);
+            console.log(
+              `✅ ID сообщения в хранилище обновлен на: ${
+                response.payload.message.id
+              }`
+            );
+          }
+
+          // Если получатель онлайн и в активном диалоге,
+          //  отправляем уведомление о прочтении
+          if (targetUser.isLogined && isChatActive()) {
+            console.log(
+              '👤 Получатель онлайн и в активном диалоге, отправляем уведомление о прочтении'
+            );
+
+            // Обновляем статус сообщения на прочитанный
+            updateMessageStatus(response.payload.message.id, 'readed');
+
+            // Отправляем уведомление о прочтении с реальным ID
+            sendReadReceipt(response.payload.message.id);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('❌ Ошибка обработки ответа сервера:', error);
+    }
+  };
+
+  socket.addEventListener('message', messageHandler);
+}
+
+export function isChatActive(): boolean {
+  // Если получатель онлайн и
+  //  в активном диалоге с отправителем, отправляем уведомление о прочтении
+  
+  if (targetUser.isLogined  && targetUser.login === targetUser?.login) {
+    console.log('👤 Получатель онлайн, функция вернула true отправляем уведомление о прочтении');
+    
+    // // Используем setTimeout, чтобы не блокировать UI
+    // setTimeout(() => {
+    //   console.log(messageObject.id);
+    //   // updateMessageStatus(messageObject.id, 'readed');
+    //   sendReadReceipt(temporaryId);
+    // }, 0);
+    return true;
+  }
+  return false;
 }

@@ -1,10 +1,14 @@
-import { currentUser, socket } from '../../index';
+import { currentUser, sentMessagesMap, socket } from '../../index';
 
-export async function deleteMessage(messageId: string): Promise<void> {
+export async function deleteMessage(
+  messageId: string | undefined
+): Promise<void> {
   if (!socket || !currentUser) {
     console.error('❌ Нет активного соединения или пользователя');
     return;
   }
+
+  console.log(messageId, 'Удаляемое сообщение с сервера');
 
   try {
     const request = {
@@ -18,8 +22,9 @@ export async function deleteMessage(messageId: string): Promise<void> {
     };
 
     // Удаляем сообщение из DOM сразу (оптимистичное удаление)
-    removeMessageFromDOM(messageId);
-
+    // removeMessageFromDOM(messageId);
+    console.log(request.payload.message.id, 'Message out ID');
+    console.log(request.id, 'Request out ID');
     // Отправляем запрос на сервер
     socket.send(JSON.stringify(request));
     console.log(`✅ Запрос на удаление сообщения отправлен`);
@@ -33,6 +38,8 @@ export function removeMessageFromDOM(messageId: string): void {
   const messageElement = document.querySelector(
     `[data-message-id="${messageId}"]`
   ) as HTMLElement;
+  console.log(messageId, 'message in ID');
+  console.log(messageElement);
   if (messageElement) {
     // Добавляем анимацию удаления
     messageElement.style.transition = 'all 0.3s ease';

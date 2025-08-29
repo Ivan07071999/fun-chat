@@ -50,19 +50,3 @@ export function updateMessageText(messageId: string, text: string): void {
     textElement.append(editIndicator);
   }
 }
-
-export function removeMessage(messageId: string): void {
-  const messageElement = document.querySelector<HTMLElement>(
-    `[data-message-id="${messageId}"]`
-  );
-  if (messageElement) {
-    messageElement.style.opacity = '0.5';
-    messageElement.style.textDecoration = 'line-through';
-
-    // Добавляем индикатор удаления
-    const deleteIndicator = document.createElement('span');
-    deleteIndicator.classList.add('deleted-indicator');
-    deleteIndicator.textContent = ' (удалено)';
-    messageElement.append(deleteIndicator);
-  }
-}
