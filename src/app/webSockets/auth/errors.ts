@@ -7,7 +7,7 @@ export function handlingErrors(
   const passwordErrorMessage = document.querySelector('.password-error')!;
   loginErrorMessage.textContent = '';
   passwordErrorMessage.textContent = '';
-  // Обработка конкретных ошибок
+
   switch (payload) {
   case 'a user with this login is already authorized': {
     console.error('Пользователь с таким логином уже авторизован');

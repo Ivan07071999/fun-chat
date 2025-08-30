@@ -9,8 +9,8 @@ export function setupSearchHandlers(): void {
 }
 
 export function filterUsers(): void {
-  const input = document.querySelector('#search') as HTMLInputElement;
-  const ul = document.querySelector('.users-list');
+  const input = document.querySelector<HTMLInputElement>('#search');
+  const ul = document.querySelector<HTMLUListElement>('.users-list');
   if (!input || !ul) {
     return;
   }

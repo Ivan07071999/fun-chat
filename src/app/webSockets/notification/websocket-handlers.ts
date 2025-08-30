@@ -15,13 +15,13 @@ import {
   clearList,
   createChatWindow,
   deleteMessage,
+  isChatActive,
+  updateChatElement,
 } from '../../index';
 
 export let currentUser: IUser | null = null;
 export let targetUser: IUser | null = null;
 export let socket: WebSocket | null = null;
-
-export const activeDialogs = new Map<string, string>();
 
 // Функция для установки текущего пользователя
 export function setCurrentUser(user: IUser | null): void {
@@ -153,14 +153,15 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       case 'USER_LOGOUT': {
         console.log('Пользователь покинул чат БЛЯЯЯ');
         // refreshUserList(socket, currentUser);
-        updateUserStatus(currentUser?.login, false);
+        updateUserStatus(currentUser!.login, false);
+        updateChatElement(targetUser!);
         resetInterface();
         break;
       }
       case 'USER_LOGIN': {
         console.log('Пользователь вошел чат УРАААА');
         clearList();
-        createChatWindow(currentUser?.login);
+        createChatWindow(currentUser!.login);
         break;
       }
       case 'MSG_EDITED_FROM_SERVER': {
@@ -190,7 +191,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         );
         updateUserStatus(response.payload.user.login, true);
         addNewUserToList(response.payload.user);
-        refreshUserList(socket, currentUser);
+        refreshUserList(socket!, currentUser!);
         break;
       }
       case 'USER_EXTERNAL_LOGOUT': {
@@ -199,7 +200,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.payload.user
         );
         updateUserStatus(response.payload.user.login, false);
-        refreshUserList(socket, currentUser);
+        refreshUserList(socket!, currentUser!);
         break;
       }
       default: {
@@ -266,7 +267,7 @@ function handleIncomingMessage(message: IMessage): void {
           sentMessagesMap.delete(temporaryId);
 
           // Находим элемент по временному ID
-          const element = document.querySelector(
+          const element = document.querySelector<HTMLElement>(
             `[data-message-id="${temporaryId}"]`
           );
           if (element) {
@@ -298,7 +299,7 @@ function handleIncomingMessage(message: IMessage): void {
     addMessageToArea(message, isOutgoing);
 
     // Показываем уведомление, если чат не активен
-    if (!isChatActive()) {
+    if (!isChatActive(targetUser)) {
       showNewMessageNotification(targetUser.login, message.text);
     }
   } else {
@@ -383,58 +384,6 @@ export function testConnection(): void {
     }
   } else {
     console.error('❌ Соединение не активно');
-  }
-}
-
-// Функция для проверки, активен ли чат
-export function isChatActive(): boolean {
-  const chatContainer = document.querySelector('.chat-container');
-  const isActive =
-    chatContainer !== null && !chatContainer.classList.contains('hidden');
-  console.log('🔄 Статус чата:', isActive ? 'активен' : 'неактивен');
-  return isActive;
-}
-
-export function debugCurrentState(): void {
-  console.log('🔍 Отладка текущего состояния:');
-  console.log(' - Текущий пользователь:', currentUser);
-  console.log(' - Собеседник:', targetUser);
-  console.log(' - WebSocket соединение:', socket?.readyState);
-  console.log(' - Сообщения в хранилище:', messageStore);
-}
-
-export function debugMessageStatuses(): void {
-  if (!currentUser || !targetUser) {
-    console.log('⚠️ Текущий пользователь или собеседник не установлены');
-    return;
-  }
-
-  console.log('🔍 Отладка статусов сообщений:');
-  console.log('👤 Текущий пользователь:', currentUser.login);
-  console.log('👤 Собеседник:', targetUser.login);
-
-  const messages = getMessages(currentUser.login, targetUser.login);
-  for (const message of messages) {
-    console.log(`📨 Сообщение ${message.id}:`);
-    console.log(`   Текст: ${message.text}`);
-    console.log(`   От: ${message.from}, Кому: ${message.to}`);
-    console.log(
-      `Статус: доставлено=${
-        message.status.isDelivered
-      }, прочитано=${message.status.isReaded}`
-    );
-
-    const element = document.querySelector(`[data-message-id="${message.id}"]`);
-    if (element) {
-      const statusElement = element.querySelector('.message-status');
-      if (statusElement) {
-        console.log(`   Статус в DOM: ${statusElement.textContent}`);
-      } else {
-        console.log('   Статус в DOM: не найден');
-      }
-    } else {
-      console.log('   Элемент в DOM: не найден');
-    }
   }
 }
 

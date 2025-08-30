@@ -1,4 +1,8 @@
-import { handlingErrors, type AuthResponse, type IUserLoginRequest, type IUserLogoutRequest } from '../../index';
+import {
+  type AuthResponse,
+  type IUserLoginRequest,
+  type IUserLogoutRequest,
+} from '../../index';
 
 export function loginUser(login: string, password: string): IUserLoginRequest {
   return {
@@ -31,12 +35,6 @@ export function logoutUser(
 
 export function handleAuthResponse(response: AuthResponse): void {
   const { type, payload } = response;
-  // if (type === 'ERROR') {
-  //   console.error(`❌ Ошибка аутентификации: ${payload.error}`);
-
-  //   handlingErrors(payload.error);
-  //   return;
-  // }
 
   if (type === 'USER_LOGIN' || type === 'USER_LOGOUT') {
     const { login, isLogined } = payload.user;

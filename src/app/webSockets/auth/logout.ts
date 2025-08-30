@@ -8,8 +8,10 @@ export async function handleLogout(
     const password = currentUser.password || '';
     const request = logoutUser(currentUser.login, password);
     const response = await sendAndWaitResponse(socket, request);
+    const authorized = response.payload as IUser;
+    // response.payload.user.isLogined
 
-    if (response.type === 'USER_LOGOUT' && !response.payload.user.isLogined) {
+    if (response.type === 'USER_LOGOUT' && authorized.isLogined) {
       console.log(
         `✅ Пользователь ${currentUser.login} успешно вышел из системы`
       );
@@ -21,18 +23,9 @@ export async function handleLogout(
       }
 
       console.log('Пользователь вышел');
-    } else if (response.type === 'ERROR') {
-      console.error(`❌ Ошибка при выходе: ${response.payload.error}`);
     }
   } catch (error) {
     console.error('❌ Ошибка при выходе из системы:', error);
-  }
-}
-
-export function renderCompanionStatus(): void {
-  const status = document.querySelector('.companion-status') as HTMLSpanElement;
-  if (status) {
-    status.textContent = 'Ofgdsdgsdfline';
   }
 }
 

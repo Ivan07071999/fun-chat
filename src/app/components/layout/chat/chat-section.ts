@@ -1,4 +1,11 @@
-import { createButtonElement, createSearchUserInput } from '../../../index';
+import {
+  createButtonElement,
+  createSearchUserInput,
+  currentUser,
+  sendMessage,
+  socket,
+  targetUser,
+} from '../../../index';
 
 export function createMainSection(): HTMLElement {
   const mainSection: HTMLElement = document.createElement('section');
@@ -62,7 +69,11 @@ export function createMessageInput(): HTMLDivElement {
     'button-message',
     'Send',
     'button',
-    () => {}
+    () => {
+      if (socket && currentUser && targetUser) {
+        sendMessage(socket, currentUser, targetUser);
+      }
+    }
   );
 
   messageInputWrapper.classList.add('message-input_wrapper');
@@ -74,10 +85,7 @@ export function createMessageInput(): HTMLDivElement {
 
 export function createChatArea(): HTMLDivElement {
   const chatArea: HTMLDivElement = document.createElement('div');
-  const companion: HTMLDivElement = createCompanionInformation(
-    '',
-    ''
-  );
+  const companion: HTMLDivElement = createCompanionInformation('', '');
   const messageArea: HTMLDivElement = createMessageArea();
   const messageInput: HTMLDivElement = createMessageInput();
   chatArea.classList.add('chat-wrapper');

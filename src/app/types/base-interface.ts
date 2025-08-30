@@ -1,5 +1,5 @@
 // Базовый интерфейс с дженериком
-export interface IBaseMessage<TPayload = unknown> {
+export interface IBaseMessage<TPayload> {
   id: string;
   type: string;
   payload: TPayload;

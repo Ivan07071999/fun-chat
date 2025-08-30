@@ -3,7 +3,6 @@ import {
   createButtonElement,
   createFieldsetElement,
   createSubmitForm,
-  collectRegisterButtonEvent,
   openChat
 } from './index';
 
@@ -16,14 +15,8 @@ export function appendTo(): void {
     'submit',
     openChat
   );
-  const registerButton: HTMLButtonElement = createButtonElement(
-    'button-register',
-    'Register',
-    'button',
-    collectRegisterButtonEvent
-  );
 
-  formElement.append(fieldsetElement, submitButton, registerButton);
+  formElement.append(fieldsetElement, submitButton);
 
   app?.append(formElement);
 }

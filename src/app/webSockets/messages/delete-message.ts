@@ -1,4 +1,4 @@
-import { currentUser, sentMessagesMap, socket } from '../../index';
+import { currentUser, socket } from '../../index';
 
 export async function deleteMessage(
   messageId: string | undefined
@@ -30,23 +30,21 @@ export async function deleteMessage(
     console.log(`✅ Запрос на удаление сообщения отправлен`);
   } catch (error) {
     console.error('❌ Ошибка при удалении сообщения:', error);
-    alert(`Ошибка удаления: ${error.message}`);
+    // alert(`Ошибка удаления: ${error.message}`);
+    throw new Error(`Error deleting message: ${error}`);
   }
 }
 
 export function removeMessageFromDOM(messageId: string): void {
-  const messageElement = document.querySelector(
-    `[data-message-id="${messageId}"]`
-  ) as HTMLElement;
-  console.log(messageId, 'message in ID');
+  const messageElement
+   = document.querySelector<HTMLElement>(`[data-message-id="${messageId}"]`);
+  console.log(messageId, 'Удаляемое сообщение из ДОМ');
   console.log(messageElement);
   if (messageElement) {
-    // Добавляем анимацию удаления
     messageElement.style.transition = 'all 0.3s ease';
     messageElement.style.opacity = '0';
     messageElement.style.transform = 'translateX(20px)';
 
-    // Удаляем элемент после анимации
     setTimeout(() => {
       messageElement.remove();
     }, 300);

@@ -79,10 +79,7 @@ export function createFieldsetElement(): HTMLFieldSetElement {
     'password-error'
   );
 
-  fieldset.append(legend);
-  fieldset.append(loginWrapper);
-  fieldset.append(passwordWrapper);
-  setTimeout(() => fieldset.append(checkbox), 4);
+  fieldset.append(legend, loginWrapper, passwordWrapper, checkbox);
 
   return fieldset;
 }

@@ -2,7 +2,7 @@ export function createButtonElement(
   buttonClass: string,
   buttonText: string,
   buttonType: 'submit' | 'reset' | 'button',
-  onClick: (event: MouseEvent) => void
+  onClick: (event: MouseEvent) => void,
 ): HTMLButtonElement {
   const button: HTMLButtonElement = document.createElement('button');
   button.classList.add(buttonClass);

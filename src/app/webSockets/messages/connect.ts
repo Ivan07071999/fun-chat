@@ -10,6 +10,7 @@ import {
   setTargetUser,
   setWebSocket,
   setupMessageHandlers,
+  updateChatElement,
 } from '../../index';
 
 export async function establishConnection(
@@ -114,17 +115,6 @@ export async function handleUserClick(
     setTargetUser(targetUser);
     setWebSocket(socket);
 
-    // Отправляем уведомление о том, что мы открыли чат
-    const chatActiveRequest = {
-      id: `chat_active_${Date.now()}`,
-      type: 'CHAT_ACTIVE',
-      payload: {
-        user: currentUser.login,
-        withUser: targetUser.login,
-      },
-    };
-    socket.send(JSON.stringify(chatActiveRequest));
-
     // Устанавливаем связь между пользователями
     const messageHistory = await establishConnection(
       socket,
@@ -137,9 +127,7 @@ export async function handleUserClick(
     updateChatElement(targetUser);
 
     // Очищаем область чата
-    const messageArea = document.querySelector(
-      '.message-area'
-    ) as HTMLDivElement;
+    const messageArea = document.querySelector<HTMLDivElement>('.message-area');
     if (messageArea) {
       messageArea.innerHTML = '';
 
@@ -167,7 +155,7 @@ export async function handleUserClick(
     }
 
     // Настраиваем обработчики для отправки сообщений
-    setupMessageHandlers(socket, targetUser);
+    setupMessageHandlers(socket, targetUser, currentUser);
 
     // Показываем область чата
     const chatContainer = document.querySelector('.chat-container');
@@ -181,23 +169,8 @@ export async function handleUserClick(
 
     console.log(`📨 История сообщений с ${targetUser.login}:`, messageHistory);
   } catch (error) {
-    console.error('❌ Ошибка при начале диалога:', error.message);
-    alert(`Ошибка: ${error.message}`);
+    // console.error('❌ Ошибка при начале диалога:', error.message);
+    // alert(`Ошибка: ${error.message}`);
+    throw new Error(`Error starting dialog: ${error}`);
   }
-}
-
-function updateChatElement(targetUserParameter: IUser): void {
-  const companionName =
-    document.querySelector<HTMLHeadingElement>('.companion-name');
-  const companionStatus =
-    document.querySelector<HTMLSpanElement>('.companion-status');
-  const areaText = document.querySelector<HTMLDivElement>('.message-area');
-  const status = targetUserParameter.isLogined ? 'Online' : 'Offline';
-
-  if (companionName && companionStatus && areaText) {
-    companionName.textContent = targetUserParameter.login;
-    companionStatus.textContent = status;
-    areaText.textContent = '';
-  }
-  console.log(targetUserParameter.isLogined, 'Статус пользователя');
 }
