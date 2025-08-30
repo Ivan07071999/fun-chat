@@ -1,10 +1,12 @@
 export function updateMessageStatus(
   messageId: string,
-  status: 'delivered' | 'readed'
+  type: string,
+  status: boolean
 ): void {
-  const messageElement = document.querySelector(
+  const messageElement = document.querySelector<HTMLDivElement>(
     `[data-message-id="${messageId}"]`
   );
+  console.log(messageId, 'ID на изменения статуса сообщения!!!!');
   if (!messageElement) {
     console.log(
       '⚠️ Элемент сообщения не найден для обновления статуса:',
@@ -13,24 +15,8 @@ export function updateMessageStatus(
     return;
   }
 
-  const statusElement = messageElement.querySelector('.message-status');
-  if (!statusElement) {
-    console.log('⚠️ Элемент статуса не найден для сообщения:', messageId);
-    return;
-  }
-
-  console.log('🔄 Обновление статуса сообщения:', messageId, 'на', status);
-
-  // Удаляем старые классы статуса
-  statusElement.classList.remove('delivered', 'readed');
-
-  if (status === 'delivered') {
-    statusElement.textContent = '✓';
-    statusElement.classList.add('delivered');
-  } else if (status === 'readed') {
-    statusElement.textContent = '✓✓';
-    statusElement.classList.add('readed');
-  }
+  messageElement.children[2].textContent =
+    status && type === 'MSG_DELIVER' ? '✓' : '✓✓';
 }
 
 export function updateMessageText(messageId: string, text: string): void {

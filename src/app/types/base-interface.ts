@@ -21,3 +21,16 @@ export interface IUserInactiveResponse extends IBaseMessage<{
    users: IUser[] }> {
   type: 'USER_INACTIVE';
 }
+
+export interface IDelivered {
+  id: null;
+  type: 'MSG_DELIVER';
+  payload: {
+    message: {
+      id: string;
+      status: {
+        isDelivered: boolean;
+      };
+    };
+  };
+}

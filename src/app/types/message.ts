@@ -34,7 +34,7 @@ export interface IMessageSendResponse
 // Получение сообщения от пользователя
 export interface IMessageFromUserRequest
   extends IBaseMessage<{
-    messages(argument0: string, messages: any): unknown;
+    messages(argument0: string, messages: IMessage[]): unknown;
     user: {
       login: string;
     };

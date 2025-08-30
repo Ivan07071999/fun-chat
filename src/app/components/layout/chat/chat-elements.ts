@@ -15,37 +15,6 @@ export function createDeleteButton(
   return deleteButton;
 }
 
-export function createMessageElement(
-  message: IMessage,
-  outgoing: boolean
-): {
-  currentMessage: HTMLDivElement;
-  userName: HTMLDivElement;
-} {
-  const messageElement = document.createElement('div');
-  const timeAndName = document.createElement('div');
-  const nameElement = document.createElement('div');
-  const timeElement = document.createElement('div');
-  const textElement = document.createElement('div');
-  messageElement.dataset.messageId = message.id;
-
-  messageElement.classList.add('message', outgoing ? 'outgoing' : 'incoming');
-  timeElement.classList.add('message-time');
-  nameElement.classList.add('message-name');
-  timeAndName.classList.add('tine-name-wrapper');
-  textElement.classList.add('message-text');
-
-  textElement.textContent = message.text;
-  timeElement.textContent = new Date(message.datetime).toLocaleTimeString();
-
-  timeAndName.append(nameElement, timeElement);
-  messageElement.append(timeAndName, textElement);
-  return {
-    currentMessage: messageElement,
-    userName: nameElement,
-  };
-}
-
 export function updateChatElement(targetUserParameter: IUser): void {
   const companionName =
     document.querySelector<HTMLHeadingElement>('.companion-name');
@@ -60,4 +29,40 @@ export function updateChatElement(targetUserParameter: IUser): void {
     areaText.textContent = '';
   }
   console.log(targetUserParameter.isLogined, 'Статус пользователя');
+}
+
+export function createMessageElement(
+  message: IMessage,
+  outgoing: boolean
+): HTMLDivElement {
+  const messageElement = document.createElement('div');
+  const timeAndName = document.createElement('div');
+  const nameElement = document.createElement('div');
+  const timeElement = document.createElement('div');
+  const textElement = document.createElement('div');
+  const statusElement = document.createElement('div');
+  const deleteButton = createDeleteButton(message.id);
+  messageElement.dataset.messageId = message.id;
+
+  messageElement.classList.add('message', outgoing ? 'outgoing' : 'incoming');
+  timeElement.classList.add('message-time');
+  nameElement.classList.add('message-name');
+  timeAndName.classList.add('tine-name-wrapper');
+  textElement.classList.add('message-text');
+  statusElement.classList.add('message-status');
+
+  const statusText: string = '...';
+  const name: string = outgoing ? message.from : message.to;
+
+  nameElement.textContent = name;
+  textElement.textContent = message.text;
+  timeElement.textContent = new Date(message.datetime)
+    .toLocaleTimeString()
+    .slice(0, -3);
+  statusElement.textContent = statusText;
+
+  timeAndName.append(nameElement, timeElement);
+  messageElement.append(timeAndName, textElement, statusElement, deleteButton);
+
+  return messageElement;
 }

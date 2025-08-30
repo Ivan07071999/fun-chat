@@ -102,3 +102,27 @@ function createUserItem(
   listItem.append(statusIndicator, userName);
   return listItem;
 }
+
+// function createUserItem(
+//   user: IUser,
+//   currentUserParameter: IUser,
+//   socketParameter: WebSocket
+// ): HTMLLIElement {
+//   const listItem = document.createElement('li');
+//   listItem.classList.add('user-item');
+
+//   const statusIndicator = document.createElement('span');
+//   const statusClass = user.isLogined ? 'status-online' : 'status-offline';
+//   statusIndicator.classList.add('status-indicator', statusClass);
+
+//   const userName = document.createElement('span');
+//   userName.classList.add('user-name');
+//   userName.textContent = user.login;
+
+//   listItem.addEventListener('click', () => {
+//     handleUserClick(currentUserParameter, user, socketParameter);
+//   });
+
+//   listItem.append(statusIndicator, userName);
+//   return listItem;
+// }

@@ -5,3 +5,4 @@ export * from './message.css';
 export * from './message-store';
 export * from './delete-message';
 export * from './message-other';
+export * from './message-history';
