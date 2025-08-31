@@ -2,7 +2,6 @@ import {
   createMessageElement,
   type IMessage,
   type IUser,
-//  type MessageResponse,
 } from '../../index';
 
 export const sentMessagesMap = new Map<string, IMessage>();
@@ -112,6 +111,7 @@ export function setupMessageHandlers(
   // Обработчик нажатия Enter (без Shift)
   textArea?.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey) {
+      console.log('COO<OTYBT JNGHFDKTYJ!!');
       event.preventDefault();
       debouncedSend();
     }

@@ -6,3 +6,4 @@ export * from './message-store';
 export * from './delete-message';
 export * from './message-other';
 export * from './message-history';
+export * from './edit-message';

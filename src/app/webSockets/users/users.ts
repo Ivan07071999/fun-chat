@@ -3,8 +3,10 @@ import {
   type IUserActiveRequest,
   type IUserInactiveRequest,
   type UsersResponse,
+  currentUser,
   handleUserClick,
   sendAndWaitResponse,
+  socket,
 } from '../../index';
 
 export function getActiveUsers(): IUserActiveRequest {
@@ -79,10 +81,48 @@ export function renderUsersList(
   userListContainer.append(list);
 }
 
+export function updateUserStatus(userLogin: string, isLogined: boolean): void {
+  const userItems = document.querySelectorAll('.user-item');
+
+  for (const item of userItems) {
+    const userNameElement = item.querySelector('.user-name');
+    if (userNameElement && userNameElement.textContent === userLogin) {
+      const statusIndicator = item.querySelector('.status-indicator');
+      if (statusIndicator) {
+        // Удаляем старые классы статуса
+        statusIndicator.classList.remove('status-online', 'status-offline');
+        // Добавляем новый класс
+        const statusClass = isLogined ? 'status-online' : 'status-offline';
+        statusIndicator.classList.add(statusClass);
+      }
+    }
+  }
+}
+
+// Функция для добавления нового пользователя в список
+export function addNewUserToList(user: IUser): void {
+  const userListContainer = document.querySelector('#users');
+  if (!userListContainer) return;
+
+  const list = userListContainer.querySelector('.users-list');
+  if (!list) return;
+
+  // Проверяем, есть ли уже такой пользователь в списке
+  const existingUser = [...list.querySelectorAll('.user-name')].find(
+    element => element.textContent === user.login
+  );
+
+  if (!existingUser) {
+    const listItem = createUserItem(user, currentUser, socket);
+    list.append(listItem);
+  }
+}
+
+// Функция для создания элемента пользователя
 function createUserItem(
   user: IUser,
-  currentUserParameter: IUser,
-  socketParameter: WebSocket
+  currentUser: IUser | null,
+  socket: WebSocket | null
 ): HTMLLIElement {
   const listItem = document.createElement('li');
   listItem.classList.add('user-item');
@@ -96,33 +136,11 @@ function createUserItem(
   userName.textContent = user.login;
 
   listItem.addEventListener('click', () => {
-    handleUserClick(currentUserParameter, user, socketParameter);
+    if (currentUser && socket) {
+      handleUserClick(currentUser, user, socket);
+    }
   });
 
   listItem.append(statusIndicator, userName);
   return listItem;
 }
-
-// function createUserItem(
-//   user: IUser,
-//   currentUserParameter: IUser,
-//   socketParameter: WebSocket
-// ): HTMLLIElement {
-//   const listItem = document.createElement('li');
-//   listItem.classList.add('user-item');
-
-//   const statusIndicator = document.createElement('span');
-//   const statusClass = user.isLogined ? 'status-online' : 'status-offline';
-//   statusIndicator.classList.add('status-indicator', statusClass);
-
-//   const userName = document.createElement('span');
-//   userName.classList.add('user-name');
-//   userName.textContent = user.login;
-
-//   listItem.addEventListener('click', () => {
-//     handleUserClick(currentUserParameter, user, socketParameter);
-//   });
-
-//   listItem.append(statusIndicator, userName);
-//   return listItem;
-// }

@@ -81,11 +81,6 @@ export function initializeApp(): void {
       setCurrentUser(currentUserInstance);
       setWebSocket(socketInstance);
 
-      // Выполняем вход
-
-      // await performLogin(socketInstance, login, password);
-      // await afterLogin(socketInstance, currentUserInstance);
-
       const loginSuccess = await performLogin(socketInstance, login, password);
 
       // Только при успешном входе продолжаем выполнение

@@ -15,24 +15,10 @@ export function updateMessageStatus(
     return;
   }
 
-  messageElement.children[2].textContent =
-    status && type === 'MSG_DELIVER' ? '✓' : '✓✓';
-}
+  const statusElement = messageElement.children[4];
 
-export function updateMessageText(messageId: string, text: string): void {
-  const messageElement = document.querySelector(
-    `[data-message-id="${messageId}"]`
-  );
-  if (!messageElement) return;
-
-  const textElement = messageElement.querySelector('.message-text');
-  if (textElement) {
-    textElement.textContent = text;
-
-    // Добавляем индикатор редактирования
-    const editIndicator = document.createElement('span');
-    editIndicator.classList.add('edited-indicator');
-    editIndicator.textContent = ' (ред.)';
-    textElement.append(editIndicator);
-  }
+  if (statusElement) {
+    statusElement.textContent =
+  status && type === 'MSG_DELIVER' ? '✓' : '✓✓';
+  };
 }

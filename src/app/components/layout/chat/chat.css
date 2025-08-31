@@ -16,6 +16,12 @@
   margin: 0;
 }
 
+.button-edit {
+  padding: 0.1rem 0.3rem;
+  font-size: 0.8rem;
+}
+
+.button-edit_send,
 .button-message,
 .button-header {
   font-size: 1.5rem;
@@ -23,6 +29,18 @@
   padding: 5px 1.5rem;
   box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
   color: rgba(255, 255, 255, 0.87);
+}
+
+.button-edit_send {
+  padding: 5px 1.9rem;
+  display: none;
+}
+
+.buttons-container {
+  width: fit-content;
+  display: flex;
+  margin-left: auto;
+  gap: 10px;
 }
 
 .section-chat {

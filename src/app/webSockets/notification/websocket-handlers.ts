@@ -1,6 +1,5 @@
 import {
   addMessageToArea,
-  handleUserClick,
   saveMessage,
   updateMessageStatus,
   updateMessageText,
@@ -15,8 +14,11 @@ import {
   deleteMessage,
   isChatActive,
   renderMessageHistory,
+  updateUserStatus,
+  addNewUserToList,
+  setupMessageHandlers,
 } from '../../index';
-import { readMessageRequest } from '../messages/chat-utilites';
+import { readAllUnreadMessages, readMessageRequest } from '../messages/chat-utilites';
 
 export let currentUser: IUser | null = null;
 export let targetUser: IUser | null = null;
@@ -35,71 +37,6 @@ export function setTargetUser(user: IUser | null): void {
 // Функция для установки WebSocket соединения
 export function setWebSocket(ws: WebSocket | null): void {
   socket = ws;
-}
-
-// Функция для обновления статуса пользователя в списке
-export function updateUserStatus(userLogin: string, isLogined: boolean): void {
-  const userItems = document.querySelectorAll('.user-item');
-
-  for (const item of userItems) {
-    const userNameElement = item.querySelector('.user-name');
-    if (userNameElement && userNameElement.textContent === userLogin) {
-      const statusIndicator = item.querySelector('.status-indicator');
-      if (statusIndicator) {
-        // Удаляем старые классы статуса
-        statusIndicator.classList.remove('status-online', 'status-offline');
-        // Добавляем новый класс
-        const statusClass = isLogined ? 'status-online' : 'status-offline';
-        statusIndicator.classList.add(statusClass);
-      }
-    }
-  }
-}
-
-// Функция для добавления нового пользователя в список
-export function addNewUserToList(user: IUser): void {
-  const userListContainer = document.querySelector('#users');
-  if (!userListContainer) return;
-
-  const list = userListContainer.querySelector('.users-list');
-  if (!list) return;
-
-  // Проверяем, есть ли уже такой пользователь в списке
-  const existingUser = [...list.querySelectorAll('.user-name')].find(
-    element => element.textContent === user.login
-  );
-
-  if (!existingUser) {
-    const listItem = createUserItem(user, currentUser, socket);
-    list.append(listItem);
-  }
-}
-
-// Функция для создания элемента пользователя
-function createUserItem(
-  user: IUser,
-  currentUser: IUser | null,
-  socket: WebSocket | null
-): HTMLLIElement {
-  const listItem = document.createElement('li');
-  listItem.classList.add('user-item');
-
-  const statusIndicator = document.createElement('span');
-  const statusClass = user.isLogined ? 'status-online' : 'status-offline';
-  statusIndicator.classList.add('status-indicator', statusClass);
-
-  const userName = document.createElement('span');
-  userName.classList.add('user-name');
-  userName.textContent = user.login;
-
-  listItem.addEventListener('click', () => {
-    if (currentUser && socket) {
-      handleUserClick(currentUser, user, socket);
-    }
-  });
-
-  listItem.append(statusIndicator, userName);
-  return listItem;
 }
 
 export function setupWebSocketMessageHandler(ws: WebSocket): void {
@@ -123,6 +60,8 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         console.log(`Получен список сообщений от сервера
           ${response.payload.messages}`);
         renderMessageHistory(response.payload.messages);
+        setupMessageHandlers(socket!, targetUser!, currentUser!);
+        readAllUnreadMessages();
         break;
       }
       case 'MSG_READ': {
@@ -135,6 +74,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.type,
           response.payload.message.status.isReaded
         );
+        // updateMessageStatus(response.payload.message.id, 'readed');
         break;
       }
       case 'MSG_DELIVER': {
@@ -151,6 +91,15 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       case 'MSG_DELETE': {
         console.log(response.payload.message.id, 'ID with delete');
         removeMessageFromDOM(response.payload.message.id);
+        break;
+      }
+      case 'MSG_EDIT': {
+        console.log(`'📬 Получено уведомление от сервера
+          о редактировании сообщения'`);
+        updateMessageText(
+          response.payload.message.id,
+          response.payload.message.text
+        );
         break;
       }
       case 'USER_LOGOUT': {
@@ -227,7 +176,7 @@ function handleIncomingMessage(message: IMessage): void {
   // Проверяем, относится ли сообщение к текущему диалогу
   if (!currentUser || !targetUser) {
     console.log('⚠️ Текущий пользователь или собеседник не установлены');
-    showNewMessageNotification(message.from, message.text);
+    showNewMessaggheNotification(message.from, message.text);
     return;
   }
 
@@ -259,16 +208,17 @@ function handleIncomingMessage(message: IMessage): void {
 
     // Показываем уведомление, если чат не активен
     if (!isChatActive(targetUser)) {
-      showNewMessageNotification(targetUser.login, message.text);
+      showNewMessaggheNotification(targetUser.login, message.text);
     }
   } else {
     console.log('⚠️ Сообщение не относится к текущему диалогу');
-    showNewMessageNotification(message.from, message.text);
+    showNewMessaggheNotification(message.from, message.text);
   }
 }
 
 // Функция для показа уведомления о новом сообщении
-function showNewMessageNotification(sender: string, text: string): void {
+export function showNewMessaggheNotification(
+  sender: string, text: string): void {
   console.log('🔔 Показ уведомления о новом сообщении от', sender);
 
   // Показываем браузерное уведомление

@@ -3,7 +3,6 @@ import {
   loginUser,
   sendAndWaitResponse,
   getAllUsers,
-  // renderUsersList,
   type AuthResponse,
   handlingErrors,
 } from '../../index';

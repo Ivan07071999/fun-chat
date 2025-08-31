@@ -2,6 +2,7 @@ import {
   createButtonElement,
   createSearchUserInput,
   currentUser,
+  eventEditMessageButton,
   sendMessage,
   socket,
   targetUser,
@@ -75,10 +76,16 @@ export function createMessageInput(): HTMLDivElement {
       }
     }
   );
+  const editButton = createButtonElement(
+    'button-edit_send',
+    'Edit',
+    'button',
+    () => eventEditMessageButton()
+  );
 
   messageInputWrapper.classList.add('message-input_wrapper');
   messageInput.classList.add('text-area_input');
-  messageInputWrapper.append(messageInput, messageButton);
+  messageInputWrapper.append(messageInput, messageButton, editButton);
 
   return messageInputWrapper;
 }

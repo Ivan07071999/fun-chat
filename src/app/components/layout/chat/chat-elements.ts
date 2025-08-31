@@ -1,6 +1,7 @@
 import {
   createButtonElement,
   deleteMessage,
+  getEditedMessageParameters,
   type IMessage,
   type IUser,
 } from '../../../index';
@@ -41,8 +42,12 @@ export function createMessageElement(
   const timeElement = document.createElement('div');
   const textElement = document.createElement('div');
   const statusElement = document.createElement('div');
+  const buttonsContainer = document.createElement('div');
   const deleteButton = createDeleteButton(message.id);
   messageElement.dataset.messageId = message.id;
+
+  messageElement.dataset.from = message.from;
+  messageElement.dataset.to = message.to;
 
   messageElement.classList.add('message', outgoing ? 'outgoing' : 'incoming');
   timeElement.classList.add('message-time');
@@ -50,19 +55,31 @@ export function createMessageElement(
   timeAndName.classList.add('tine-name-wrapper');
   textElement.classList.add('message-text');
   statusElement.classList.add('message-status');
+  buttonsContainer.classList.add('buttons-container');
 
   const statusText: string = '...';
-  const name: string = outgoing ? message.from : message.to;
 
-  nameElement.textContent = name;
   textElement.textContent = message.text;
   timeElement.textContent = new Date(message.datetime)
     .toLocaleTimeString()
     .slice(0, -3);
   statusElement.textContent = statusText;
-
+  const editButton = createButtonElement(
+    'button-edit',
+    'Edit',
+    'button',
+    () => getEditedMessageParameters(message.id, message.text)
+  );
+  buttonsContainer.append(editButton, deleteButton, statusElement);
   timeAndName.append(nameElement, timeElement);
-  messageElement.append(timeAndName, textElement, statusElement, deleteButton);
+  messageElement.append(timeAndName, textElement);
+
+  if (outgoing) {
+    messageElement.append(buttonsContainer);
+    nameElement.textContent = message.from;
+  } else {
+    nameElement.textContent = message.to;
+  }
 
   return messageElement;
 }
