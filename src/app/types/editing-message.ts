@@ -1,5 +1,4 @@
 import type { IBaseMessage } from "./base-interface";
-// Редактирование сообщения
 export interface IMessageEditRequest
   extends IBaseMessage<{
     message: {

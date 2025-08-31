@@ -1,5 +1,4 @@
 import type { IBaseMessage } from './base-interface';
-// Сообщения
 export interface IMessage {
   id: string;
   from: string;
@@ -13,7 +12,6 @@ export interface IMessage {
   };
 }
 
-// Отправка сообщения
 export interface IMessageSendRequest
   extends IBaseMessage<{
     message: {
@@ -31,7 +29,6 @@ export interface IMessageSendResponse
   type: 'MSG_SEND';
 }
 
-// Получение сообщения от пользователя
 export interface IMessageFromUserRequest
   extends IBaseMessage<{
     messages(argument0: string, messages: IMessage[]): unknown;
@@ -49,7 +46,6 @@ export interface IMessageFromUserResponse
   type: 'MSG_FROM_USER';
 }
 
-// Уведомление о получении сообщения
 export interface IMessageReceivedMessage
   extends IBaseMessage<{
     message: IMessage;
@@ -57,7 +53,6 @@ export interface IMessageReceivedMessage
   type: 'MSG_RECEIVED';
 }
 
-// Изменение статуса прочтения
 export interface IMessageReadRequest
   extends IBaseMessage<{
     message: {

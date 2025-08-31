@@ -13,7 +13,6 @@ export async function editMessageRequest(
       throw new Error('WebSocket соединение не активно');
     }
 
-    // Проверяем валидность ID сообщения
     if (
       !messageId ||
       typeof messageId !== 'string' ||
@@ -22,7 +21,6 @@ export async function editMessageRequest(
       throw new Error('Невалидный ID сообщения');
     }
 
-    // Проверяем валидность нового текста
     if (
       !editedText ||
       typeof editedText !== 'string' ||
@@ -47,7 +45,6 @@ export async function editMessageRequest(
 
     socket.send(JSON.stringify(request));
   } catch (error) {
-    console.error('Ошибка запроса на изменение сообщения', error);
     throw new Error(`Error requesting message changes: ${error}`);
   }
 }
@@ -70,8 +67,6 @@ export function getEditedMessageParameters(
   };
 
   sessionStorage.setItem('editID', currentID);
-
-  console.log(currentID, text, 'ID and TEXT');
 }
 
 export async function eventEditMessageButton(): Promise<void> {
@@ -92,8 +87,6 @@ export async function eventEditMessageButton(): Promise<void> {
   } else {
     await editMessageRequest(storedId, updateText);
   }
-
-  console.log('Отправлен запрос на изменение сообщения');
 }
 
 export function updateMessageText(messageId: string, text: string): void {

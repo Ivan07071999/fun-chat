@@ -7,27 +7,23 @@ import {
 
 export function requestMessageHistory(userLogin: string): void {
   try {
-    // Проверяем состояние WebSocket соединения
     if (!socket || socket.readyState !== WebSocket.OPEN) {
       new Error('WebSocket соединение не установлено или не активно');
       return;
     }
 
-    // Проверяем валидность логина
     if (
       !userLogin ||
       typeof userLogin !== 'string' ||
       userLogin.trim() === ''
     ) {
-      new Error('Невалидный логин пользователя');
+      new Error('User-login is invalid');
       return;
     }
 
-    // Генерируем уникальный ID запроса
     const requestId =
      `msg_history_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
 
-    // Формируем запрос в соответствии со спецификацией
     const request = {
       id: requestId,
       type: 'MSG_FROM_USER',
@@ -38,9 +34,6 @@ export function requestMessageHistory(userLogin: string): void {
       },
     };
 
-    console.log('📤 Отправка запроса истории сообщений:', request);
-
-    // Отправляем запрос на сервер
     socket.send(JSON.stringify(request));
   } catch (error) {
     throw new Error (`Error sending request: ${error}`);

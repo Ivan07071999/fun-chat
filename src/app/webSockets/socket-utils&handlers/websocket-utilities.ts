@@ -1,4 +1,4 @@
-import type { IBaseMessage,  } from '../../types';
+import type { IBaseMessage, UserLogin,  } from '../../index';
 
 export function isBaseMessage<TPayload>(
   data: unknown
@@ -11,17 +11,6 @@ export function isBaseMessage<TPayload>(
     'type' in data &&
     typeof (data as IBaseMessage<TPayload>).type === 'string'
   );
-}
-
-interface UserLogin {
-  id: string;
-  type: string;
-  payload: {
-    user: {
-      login: string;
-      password: string;
-    };
-  };
 }
 
 export function createRegistrationMessage(
@@ -45,26 +34,25 @@ export function sendAndWaitResponse<TResponse extends IBaseMessage<unknown>>(
   message: unknown
 ): Promise<TResponse> {
   if (!isBaseMessage(message)) {
-    return Promise.reject(new Error('❌ Неверный формат сообщения'));
+    return Promise.reject(new Error('Invalid message format'));
   }
 
   const messageId = message.id;
 
   return new Promise<TResponse>((resolve, reject) => {
     const timeout = setTimeout(() => {
-      reject(new Error('❌ Тайм-аут ожидания ответа от сервера'));
+      reject(new Error('Timeout waiting for response from server'));
     }, 5000);
 
     const messageHandler = (event: MessageEvent) => {
       try {
         const rawData = event.data;
         if (typeof rawData !== 'string') {
-          throw new TypeError('❌ Ожидалась строка в ответе');
+          throw new TypeError('Expected a string in response');
         }
 
         const parsedData = JSON.parse(rawData);
 
-        // Проверяем, что ответ имеет базовую структуру и совпадает по ID
         if (isBaseMessage(parsedData) && parsedData.id === messageId) {
           clearTimeout(timeout);
           socket.removeEventListener('message', messageHandler);
@@ -73,15 +61,13 @@ export function sendAndWaitResponse<TResponse extends IBaseMessage<unknown>>(
       } catch (error) {
         clearTimeout(timeout);
         socket.removeEventListener('message', messageHandler);
-        reject(new Error(`❌ Ошибка обработки ответа сервера: ${error}`));
+        reject(new Error(`Error processing server response: ${error}`));
       }
     };
 
     socket.addEventListener('message', messageHandler);
 
-    // Отправляем сообщение
     const messageString = JSON.stringify(message);
     socket.send(messageString);
-    console.log('📤 Отправлен запрос:', message);
   });
 }

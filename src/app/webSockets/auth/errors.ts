@@ -9,33 +9,27 @@ export function handlingErrors(
   passwordErrorMessage.textContent = '';
 
   switch (payload) {
-  case 'a user with this login is already authorized': {
-    console.error('Пользователь с таким логином уже авторизован');
+  case 'A user with this login is already authorized': {
     loginErrorMessage.textContent = `${payload} \n ${LOGIN_TITLE}`;
     break;
   }
-  case 'another user is already authorized in this connection': {
-    console.error('Другой пользователь уже авторизован в этом соединении');
+  case 'Another user is already authorized in this connection': {
     loginErrorMessage.textContent = `${payload} \n ${LOGIN_TITLE}`;
     break;
   }
-  case 'incorrect password': {
-    console.error('Неверный пароль');
+  case 'Wrong password': {
     passwordErrorMessage.textContent = `${payload} \n ${PASSWORD_TITLE}`;
     break;
   }
-  case 'there is no user with this login': {
-    console.error('Пользователь с указанным логином не существует');
+  case 'There is no user with this login': {
     loginErrorMessage.textContent = `${payload} \n ${LOGIN_TITLE}`;
     break;
   }
-  case 'the user was not authorized': {
-    console.error('Пользователь с указанным логином не авторизован');
+  case 'The user was not authorized': {
     loginErrorMessage.textContent = `${payload} \n ${LOGIN_TITLE}`;
     break;
   }
   default: {
-    console.error('Неизвестная ошибка аутентификации');
     loginErrorMessage.textContent = `${payload} \n ${LOGIN_TITLE}`;
   }
   }

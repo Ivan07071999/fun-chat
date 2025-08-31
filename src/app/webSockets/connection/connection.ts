@@ -1,4 +1,4 @@
-import { afterLogin, currentUser, setupWebSocketMessageHandler, setWebSocket } from '../../index';
+import { afterLogin, setupWebSocketMessageHandler, type IUser } from '../../index';
 
 export function connectToServer(): Promise<WebSocket> {
   return new Promise((resolve, reject) => {
@@ -11,63 +11,95 @@ export function connectToServer(): Promise<WebSocket> {
       }
     }, 5000);
 
-    console.log(
-      '🔄 Начальное состояние:', webSockets.readyState); // 0 = CONNECTING
-
     webSockets.addEventListener('open', () => {
       clearTimeout(connectionTimeout);
-      console.log('✅ Соединение установлено');
-      console.log(
-        '📡 Состояние после открытия:', webSockets.readyState); // 1 = OPEN
       resolve(webSockets);
     });
 
     webSockets.addEventListener('error', error => {
       clearTimeout(connectionTimeout);
-      console.error('❌ Ошибка WebSocket:', error);
       reject(error);
     });
 
     webSockets.addEventListener('close', event => {
       clearTimeout(connectionTimeout);
-      if (event.wasClean) {
-        console.log(
-          `🔌 Соединение закрыто чисто, код=${
-            event.code
-          } причина=${event.reason}`
-        );
-      } else {
-        console.warn('⚠️ Соединение оборвалось');
-        if (event.code !== 1000) {
-          // 1000 - нормальное закрытие
-          reconnect();
-        }
+      if (event.code !== 1000) {
+        reconnect();
       }
-      console.log(
-        '📴 Состояние после закрытия:', webSockets.readyState); // 3 = CLOSED
     });
-
     webSockets.addEventListener('message', event => {
       const dataString = event.data.toString();
-      console.log('📨 Получено сообщение:', JSON.parse(dataString));
+      console.log(' Получено сообщение от сервера:', JSON.parse(dataString));
     });
   });
 }
 
 export function reconnect(): void {
-  console.log('🔄 Попытка переподключения...');
   connectToServer()
     .then(socket => {
       setWebSocket(socket);
       setupWebSocketMessageHandler(socket);
-      // Восстановление состояния приложения
       if (currentUser) {
         afterLogin(socket, currentUser);
       }
     })
-    .catch(error => {
-      console.error('❌ Ошибка переподключения:', error);
-      // Повторная попытка через 5 секунд
+    .catch((error) => {
       setTimeout(reconnect, 5000);
+      throw new Error(`Reconnection error: ${error}`);
     });
+}
+
+export let currentUser: IUser | null = null;
+export let targetUser: IUser | null = null;
+export let socket: WebSocket | null = null;
+export let beforeUnloadCleanup: (() => void) | null = null;
+
+export function setCurrentUser(user: IUser | null): void {
+  currentUser = user;
+}
+
+export function setTargetUser(user: IUser | null): void {
+  targetUser = user;
+}
+
+export function setWebSocket(ws: WebSocket | null): void {
+  if (beforeUnloadCleanup) {
+    beforeUnloadCleanup();
+    beforeUnloadCleanup = null;
+  }
+
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.close();
+  }
+
+  socket = ws;
+
+  if (ws) {
+    beforeUnloadCleanup = setupBeforeUnloadHandler(ws);
+  }
+}
+
+function setupBeforeUnloadHandler(socket: WebSocket): () => void {
+  const handler = () => {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.close(1000, 'Page reload');
+    }
+  };
+
+  window.addEventListener('beforeunload', handler);
+
+  return () => {
+    window.removeEventListener('beforeunload', handler);
+  };
+}
+
+export function checkWebSocketConnection(): boolean {
+  if (!socket) {
+    return false;
+  }
+  if (socket.readyState !== WebSocket.OPEN) {
+    return false;
+  }
+
+  return true;
 }

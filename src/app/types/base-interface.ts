@@ -5,14 +5,12 @@ export interface IBaseMessage<TPayload> {
   payload: TPayload;
 }
 
-// Пользователь
 export interface IUser {
   login: string;
   password?: string;
   isLogined: boolean;
 }
 
-// Ответы для пользователей
 export interface IUserActiveResponse extends IBaseMessage<{ users: IUser[] }> {
   type: 'USER_ACTIVE';
 }
@@ -31,6 +29,17 @@ export interface IDelivered {
       status: {
         isDelivered: boolean;
       };
+    };
+  };
+}
+
+export interface UserLogin {
+  id: string;
+  type: string;
+  payload: {
+    user: {
+      login: string;
+      password: string;
     };
   };
 }

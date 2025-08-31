@@ -1,5 +1,4 @@
 import type { IBaseMessage } from "./base-interface";
-// Удаление сообщения
 export interface IMessageDeleteRequest
   extends IBaseMessage<{
     message: {

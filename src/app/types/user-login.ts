@@ -1,5 +1,4 @@
 import { type IBaseMessage, type IUser } from './base-interface';
-// Аутентификация
 export interface IUserLoginRequest
   extends IBaseMessage<{
     user: {
@@ -34,7 +33,6 @@ export interface IUserLogoutResponse
   type: 'USER_LOGOUT';
 }
 
-// Внешние уведомления об аутентификации
 export interface IUserExternalLoginMessage
   extends IBaseMessage<{
     user: IUser;
@@ -49,7 +47,6 @@ export interface IUserExternalLogoutMessage
   type: 'USER_EXTERNAL_LOGOUT';
 }
 
-// Получение списков пользователей
 export interface IUserActiveRequest extends IBaseMessage<null> {
   type: 'USER_ACTIVE';
 }

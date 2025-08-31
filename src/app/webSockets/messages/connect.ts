@@ -3,7 +3,6 @@ import {
   requestMessageHistory,
   setCurrentUser,
   setTargetUser,
-  // setWebSocket,
   updateChatElement,
 } from '../../index';
 
@@ -12,9 +11,6 @@ export async function handleUserClick(
   targetUser: IUser,
 ): Promise<void> {
   try {
-    console.log(`👆 Нажатие на пользователя: ${targetUser.login}`);
-    console.log(`👤 Текущий пользователь: ${currentUser.login}`);
-
     setCurrentUser(currentUser);
     setTargetUser(targetUser);
     updateChatElement(targetUser);
