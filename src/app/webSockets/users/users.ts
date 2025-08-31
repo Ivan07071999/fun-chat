@@ -75,7 +75,10 @@ export function renderUsersList(
     const listItem = createUserItem(
       user, currentUserParameter, socketParameter
     );
-    list.append(listItem);
+    console.log(listItem.children[1], currentUser?.login);
+    if (listItem.children[1].textContent !== currentUser?.login) {
+      list.append(listItem);
+    }
   }
 
   userListContainer.append(list);
@@ -137,7 +140,7 @@ function createUserItem(
 
   listItem.addEventListener('click', () => {
     if (currentUser && socket) {
-      handleUserClick(currentUser, user, socket);
+      handleUserClick(currentUser, user);
     }
   });
 

@@ -3,6 +3,7 @@ export function updateMessageStatus(
   type: string,
   status: boolean
 ): void {
+  console.log(messageId);
   const messageElement = document.querySelector<HTMLDivElement>(
     `[data-message-id="${messageId}"]`
   );
@@ -14,11 +15,15 @@ export function updateMessageStatus(
     );
     return;
   }
-
-  const statusElement = messageElement.children[4];
-
-  if (statusElement) {
-    statusElement.textContent =
-  status && type === 'MSG_DELIVER' ? '✓' : '✓✓';
-  };
+  if (messageElement.classList.contains('outgoing')) {
+    const statusElement = messageElement.children[2].children[2];
+    if (statusElement) {
+      statusElement.textContent = status && type === 'MSG_DELIVER' ? '✓' : '✓✓';
+      console.log(
+        messageElement.children[2],
+        messageElement.children[2].children[2],
+        statusElement
+      );
+    }
+  }
 }

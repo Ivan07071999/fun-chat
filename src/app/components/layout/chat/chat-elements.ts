@@ -1,7 +1,9 @@
 import {
   createButtonElement,
+  // currentUser,
   deleteMessage,
   getEditedMessageParameters,
+  // targetUser,
   type IMessage,
   type IUser,
 } from '../../../index';
@@ -57,7 +59,12 @@ export function createMessageElement(
   statusElement.classList.add('message-status');
   buttonsContainer.classList.add('buttons-container');
 
-  const statusText: string = '...';
+  console.log(message,
+    message.from,
+    message.to
+  );
+
+  const statusText: string = generateStatus(message.status);
 
   textElement.textContent = message.text;
   timeElement.textContent = new Date(message.datetime)
@@ -70,16 +77,28 @@ export function createMessageElement(
     'button',
     () => getEditedMessageParameters(message.id, message.text)
   );
+
+  nameElement.textContent = outgoing ? `${message.from}11` : `${message.to}22`;
+
   buttonsContainer.append(editButton, deleteButton, statusElement);
   timeAndName.append(nameElement, timeElement);
   messageElement.append(timeAndName, textElement);
 
   if (outgoing) {
     messageElement.append(buttonsContainer);
-    nameElement.textContent = message.from;
-  } else {
-    nameElement.textContent = message.to;
   }
 
   return messageElement;
+}
+
+function generateStatus(status: {
+  isDelivered: boolean,
+  isReaded: boolean}): string {
+  if (status.isDelivered) {
+    return '✓';
+  } else if (status.isReaded) {
+    return  '✓✓';
+  } else {
+    return '...';
+  }
 }

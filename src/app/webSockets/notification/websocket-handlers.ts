@@ -1,6 +1,6 @@
 import {
   addMessageToArea,
-  saveMessage,
+
   updateMessageStatus,
   updateMessageText,
   type IMessage,
@@ -17,13 +17,14 @@ import {
   updateUserStatus,
   addNewUserToList,
   setupMessageHandlers,
+  readMessageRequest,
+  readAllUnreadMessages
 } from '../../index';
-import { readAllUnreadMessages, readMessageRequest } from '../messages/chat-utilites';
 
 export let currentUser: IUser | null = null;
 export let targetUser: IUser | null = null;
 export let socket: WebSocket | null = null;
-
+export let beforeUnloadCleanup: (() => void) | null = null;
 // Функция для установки текущего пользователя
 export function setCurrentUser(user: IUser | null): void {
   currentUser = user;
@@ -36,13 +37,59 @@ export function setTargetUser(user: IUser | null): void {
 
 // Функция для установки WebSocket соединения
 export function setWebSocket(ws: WebSocket | null): void {
+  // socket = ws;
+  if (beforeUnloadCleanup) {
+    beforeUnloadCleanup();
+    beforeUnloadCleanup = null;
+  }
+
+  // Закрываем предыдущее соединение, если оно есть
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.close();
+  }
+
   socket = ws;
+
+  if (ws) {
+    beforeUnloadCleanup = setupBeforeUnloadHandler(ws);
+  }
+}
+
+function setupBeforeUnloadHandler(socket: WebSocket): () => void {
+  const handler = () => {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.close(1000, 'Page reload');
+    }
+  };
+
+  window.addEventListener('beforeunload', handler);
+
+  // Возвращаем функцию для удаления обработчика
+  return () => {
+    window.removeEventListener('beforeunload', handler);
+  };
+}
+
+export function checkWebSocketConnection(): boolean {
+  if (!socket) {
+    console.error('❌ WebSocket соединение не установлено');
+    return false;
+  }
+  if (socket.readyState !== WebSocket.OPEN) {
+    console.error(
+      '❌ WebSocket соединение не активно. Состояние:',
+      socket.readyState
+    );
+    return false;
+  }
+  console.log('✅ WebSocket соединение активно');
+  return true;
 }
 
 export function setupWebSocketMessageHandler(ws: WebSocket): void {
   console.log('🔧 Установка обработчика WebSocket сообщений');
 
-  ws.addEventListener('message', event => {
+  ws.addEventListener('message', async event => {
     try {
       const response = JSON.parse(event.data);
       console.log('📨 Получено сообщение от сервера:', response);
@@ -59,9 +106,9 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       case 'MSG_FROM_USER': {
         console.log(`Получен список сообщений от сервера
           ${response.payload.messages}`);
+        await readAllUnreadMessages(response.payload.messages);
         renderMessageHistory(response.payload.messages);
         setupMessageHandlers(socket!, targetUser!, currentUser!);
-        readAllUnreadMessages();
         break;
       }
       case 'MSG_READ': {
@@ -74,18 +121,13 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.type,
           response.payload.message.status.isReaded
         );
-        // updateMessageStatus(response.payload.message.id, 'readed');
         break;
       }
       case 'MSG_DELIVER': {
-        console.log(
-          '📬 Обработка уведомления о доставке77777777:',
-          response.payload.message.id
-        );
+        await readMessageRequest(response.payload.message.id);
         updateMessageStatus(response.payload.message.id,
           response.type,
           response.payload.message.status.isDelivered);
-        readMessageRequest(response.payload.message.id);
         break;
       }
       case 'MSG_DELETE': {
@@ -94,8 +136,6 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         break;
       }
       case 'MSG_EDIT': {
-        console.log(`'📬 Получено уведомление от сервера
-          о редактировании сообщения'`);
         updateMessageText(
           response.payload.message.id,
           response.payload.message.text
@@ -104,23 +144,16 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'USER_LOGOUT': {
         console.log('Пользователь покинул чат БЛЯЯЯ');
-        // refreshUserList(socket, currentUser);
         updateUserStatus(currentUser!.login, false);
-        // updateChatElement(targetUser!);
         resetInterface();
         break;
       }
       case 'USER_LOGIN': {
-        console.log('Пользователь вошел чат УРАААА');
         clearList();
         createChatWindow(currentUser!.login);
         break;
       }
       case 'MSG_EDITED_FROM_SERVER': {
-        console.log(
-          '✏️ Обработка отредактированного сообщения:',
-          response.payload.message
-        );
         updateMessageText(
           response.payload.message.id,
           response.payload.message.text
@@ -129,18 +162,10 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         break;
       }
       case 'MSG_DELETED_FROM_SERVER': {
-        console.log(
-          '🗑️ Обработка удаленного сообщения c сервера:',
-          response.payload.message.id
-        );
         deleteMessage(response.payload.message.id);
         break;
       }
       case 'USER_EXTERNAL_LOGIN': {
-        console.log(
-          '👤 Пользователь вошел в систему:',
-          response.payload.user
-        );
         updateUserStatus(response.payload.user.login, true);
         addNewUserToList(response.payload.user);
         refreshUserList(socket!, currentUser!);
@@ -166,16 +191,12 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
 }
 
 function handleIncomingMessage(message: IMessage): void {
-  console.log('📨 Обработка входящего сообщения:', message);
-  console.log('👤 Текущий пользователь:', currentUser?.login);
-  console.log('👤 Собеседник:', targetUser?.login);
-
-  // Сохраняем сообщение в хранилище
-  saveMessage(message);
+  console.log(' Обработка входящего сообщения:', message);
+  console.log(' Текущий пользователь:', currentUser?.login);
+  console.log(' Собеседник:', targetUser?.login);
 
   // Проверяем, относится ли сообщение к текущему диалогу
   if (!currentUser || !targetUser) {
-    console.log('⚠️ Текущий пользователь или собеседник не установлены');
     showNewMessaggheNotification(message.from, message.text);
     return;
   }
@@ -198,15 +219,12 @@ function handleIncomingMessage(message: IMessage): void {
   );
 
   if (isRelatedToCurrentDialog) {
-    console.log('✅ Сообщение относится к текущему диалогу');
+    console.log(' Сообщение относится к текущему диалогу');
 
-    // Определяем, исходящее ли сообщение
     const isOutgoing = message.from === currentUser.login;
 
-    // Добавляем сообщение в область чата
     addMessageToArea(message, isOutgoing);
 
-    // Показываем уведомление, если чат не активен
     if (!isChatActive(targetUser)) {
       showNewMessaggheNotification(targetUser.login, message.text);
     }
@@ -216,12 +234,10 @@ function handleIncomingMessage(message: IMessage): void {
   }
 }
 
-// Функция для показа уведомления о новом сообщении
 export function showNewMessaggheNotification(
   sender: string, text: string): void {
   console.log('🔔 Показ уведомления о новом сообщении от', sender);
 
-  // Показываем браузерное уведомление
   if (Notification.permission === 'granted') {
     new Notification(`Новое сообщение от ${sender}`, {
       body: text,
@@ -229,7 +245,6 @@ export function showNewMessaggheNotification(
     });
   }
 
-  // Показываем уведомление в интерфейсе
   const notification = document.createElement('div');
   notification.classList.add('new-message-notification');
 
@@ -240,33 +255,13 @@ export function showNewMessaggheNotification(
     `${text.slice(0, 50)}${text.length > 50 ? '...' : ''}`
   );
 
-  // Собираем всё вместе
   notification.append(senderStrong, messageText);
 
   document.body.append(notification);
 
-  // Удаляем уведомление через 5 секунд
   setTimeout(() => {
     notification.remove();
   }, 3000);
-}
-
-export function checkWebSocketConnection(): boolean {
-  if (!socket) {
-    console.error('❌ WebSocket соединение не установлено');
-    return false;
-  }
-
-  if (socket.readyState !== WebSocket.OPEN) {
-    console.error(
-      '❌ WebSocket соединение не активно. Состояние:',
-      socket.readyState
-    );
-    return false;
-  }
-
-  console.log('✅ WebSocket соединение активно');
-  return true;
 }
 
 export async function refreshUserList(
@@ -274,10 +269,8 @@ export async function refreshUserList(
   currentUser: IUser
 ): Promise<void> {
   try {
-    console.log('🔄 Обновление списка пользователей...');
     const allUsers = await getAllUsers(socket);
     renderUsersList(allUsers, currentUser, socket);
-    console.log('✅ Список пользователей обновлен');
   } catch (error) {
     console.error('❌ Ошибка при обновлении списка пользователей:', error);
   }

@@ -1,4 +1,4 @@
-import  { currentUser, socket, targetUser } from '../../index';
+import  { socket, type IMessage, } from '../../index';
 
 export function readMessageRequest(messageId: string): void {
   try {
@@ -36,27 +36,15 @@ export function readMessageRequest(messageId: string): void {
   }
 }
 
-export function readAllUnreadMessages(): void {
-  if (!currentUser || !targetUser) {
-    console.error('Текущий пользователь или собеседник не установлены');
-    return;
-  }
-
-  // Находим все непрочитанные входящие сообщения
-  const unreadMessages = document.querySelectorAll(
-    '.message.incoming[data-to="' + currentUser.login + '"]'
-  );
-
+export async function readAllUnreadMessages(
+  unreadMessages: IMessage[]
+): Promise<void> {
   for (const messageElement of unreadMessages) {
-    if (messageElement instanceof HTMLElement) {
-      const { messageId } = messageElement.dataset;
-      if (messageId) {
-        try {
-          readMessageRequest(messageId);
-        } catch (error) {
-          console.error('Ошибка при отправке уведомления о прочтении:', error);
-        }
-      }
+    try {
+      await readMessageRequest(messageElement.id);
+    } catch (error) {
+      console.error('Ошибка при отправке уведомления о прочтении:', error);
+      throw new Error(`Error sending request: ${error}`);
     }
   }
 }

@@ -2,6 +2,7 @@ import {
   connectToServer,
   getAllUsers,
   performLogin,
+  reconnect,
   renderUsersList,
   searchUser,
   setCurrentUser,
@@ -13,7 +14,7 @@ import {
 
 export let searchHandlersInitialized: boolean = false;
 
-async function afterLogin(
+export async function afterLogin(
   socket: WebSocket,
   currentUser: IUser
 ): Promise<void> {
@@ -74,7 +75,7 @@ export function initializeApp(): void {
 
       const currentUserInstance: IUser = {
         login,
-        password, // Сохраняем пароль
+        password,
         isLogined: true,
       };
 
@@ -106,6 +107,7 @@ export function initializeApp(): void {
       console.log('✅ Инициализация завершенаааа');
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);
+      reconnect();
     }
   });
 }
