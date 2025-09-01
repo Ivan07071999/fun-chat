@@ -72,7 +72,7 @@ export function createMessageInput(): HTMLDivElement {
     'button',
     () => {
       if (socket && currentUser && targetUser) {
-        sendMessage(socket, currentUser, targetUser);
+        sendMessage(socket, targetUser);
       }
     }
   );
