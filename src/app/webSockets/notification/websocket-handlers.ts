@@ -32,7 +32,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       case 'MSG_FROM_USER': {
         await readAllUnreadMessages(response.payload.messages);
         renderMessageHistory(response.payload.messages);
-        setupMessageHandlers(socket!, targetUser!,);
+        setupMessageHandlers(socket!, targetUser!);
         break;
       }
       case 'MSG_READ': {

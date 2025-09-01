@@ -1,11 +1,16 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Указываем базовый путь, если нужно, например, чтобы сайт работал не с корня
-  base: 'https://yourdomain.com/',
-
+  base: './',
   server: {
-    host: '0.0.0.0', // чтобы доступ был с внешней сети
-    port: 3000, // ваш порт
+    port: 4000,
+    host: true,
+  },
+  preview: {
+    port: 4173,
+    host: true,
+  },
+  build: {
+    outDir: 'dist',
   },
 });
