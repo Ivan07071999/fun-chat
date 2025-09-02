@@ -19,6 +19,8 @@ import {
   handleIncomingMessage,
   requestAllUsers,
   renderUsersList,
+  handlingErrors,
+  checkWebSocketConnection,
 } from '../../index';
 
 export function setupWebSocketMessageHandler(ws: WebSocket): void {
@@ -77,12 +79,14 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         //   response.payload.user.isLogined
         // );
         resetInterface(ws);
+        checkWebSocketConnection();
         break;
       }
       case 'USER_LOGIN': {
         clearList();
-        createChatWindow(currentUser!.login);
-        requestAllUsers(socket!);
+        createChatWindow(response.payload.user.login);
+        requestAllUsers(ws);
+        checkWebSocketConnection();
         break;
       }
       case 'MSG_EDITED_FROM_SERVER': {
@@ -106,24 +110,17 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'USER_EXTERNAL_LOGIN': {
         requestAllUsers(ws);
-        // refreshUserList(socket! /* currentUser!*/)
-        //  .then(() =>updateUserStatus(response.payload.user.login, true));
-        // updateUserStatus(response.payload.user.login, true);
-        // addNewUserToList(response.payload.user);
+        checkWebSocketConnection();
         break;
       }
       case 'USER_EXTERNAL_LOGOUT': {
         requestAllUsers(ws);
-        // updateUserStatus(response.payload.user.login, false)
-        // refreshUserList(socket! /* currentUser!*/);
-        // .then(() =>
-        // updateUserStatus(response.payload.user.login, false)
-        //   );
-        // updateUserStatus(response.payload.user.login, false);
+        checkWebSocketConnection();
         break;
       }
       default: {
         console.log(' Получено сообщение типа:', response.type);
+        handlingErrors(ws, response.payload.error);
       }
       }
     } catch (error) {

@@ -23,8 +23,15 @@ export function connectToServer(): Promise<WebSocket> {
 
     webSockets.addEventListener('close', event => {
       clearTimeout(connectionTimeout);
+      console.log(
+        `WebSocket closed with code: ${event.code}, reason: ${event.reason}`
+      );
       if (event.code !== 1000) {
-        // reconnect();
+        if (webSockets.readyState === WebSocket.OPEN) {
+          console.error(`WebSocket closed abnormally with code ${event.code}`);
+        } else {
+          console.log(webSockets.readyState, 'состояние закрытия');
+        }
       }
     });
     webSockets.addEventListener('message', event => {
@@ -33,21 +40,6 @@ export function connectToServer(): Promise<WebSocket> {
     });
   });
 }
-
-// export function reconnect(): void {
-//   connectToServer()
-//     .then(socket => {
-//       setWebSocket(socket);
-//       setupWebSocketMessageHandler(socket);
-//       if (currentUser) {
-//         afterLogin(/* socket, currentUser*/);
-//       }
-//     })
-//     .catch((error) => {
-//       setTimeout(reconnect, 5000);
-//       throw new Error(`Reconnection error: ${error}`);
-//     });
-// }
 
 export let currentUser: IUser | null = null;
 export let targetUser: IUser | null = null;
@@ -69,7 +61,7 @@ export function setWebSocket(ws: WebSocket | null): void {
   }
 
   if (socket && socket.readyState === WebSocket.OPEN) {
-    socket.close();
+    socket.close(1000, 'Switching user');
   }
 
   socket = ws;
@@ -95,11 +87,13 @@ function setupBeforeUnloadHandler(socket: WebSocket): () => void {
 
 export function checkWebSocketConnection(): boolean {
   if (!socket) {
+    console.log('Вебсокеты закрыты');
     return false;
   }
   if (socket.readyState !== WebSocket.OPEN) {
+    console.log('Вебсокеты закрыты');
     return false;
   }
-
+  console.log('Вебсокеты открыты');
   return true;
 }
