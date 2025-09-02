@@ -7,16 +7,18 @@ import {
   createChatWindow,
   deleteMessage,
   renderMessageHistory,
-  updateUserStatus,
-  addNewUserToList,
+  // updateUserStatus,
+  // addNewUserToList,
   setupMessageHandlers,
   readMessageRequest,
   readAllUnreadMessages,
   currentUser,
   socket,
   targetUser,
-  refreshUserList,
+  // refreshUserList,
   handleIncomingMessage,
+  requestAllUsers,
+  renderUsersList,
 } from '../../index';
 
 export function setupWebSocketMessageHandler(ws: WebSocket): void {
@@ -41,7 +43,8 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.payload.message.id,
           response
         );
-        updateMessageStatus(response.payload.message.id,
+        updateMessageStatus(
+          response.payload.message.id,
           response.type,
           response.payload.message.status.isReaded
         );
@@ -49,9 +52,11 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'MSG_DELIVER': {
         await readMessageRequest(response.payload.message.id);
-        updateMessageStatus(response.payload.message.id,
+        updateMessageStatus(
+          response.payload.message.id,
           response.type,
-          response.payload.message.status.isDelivered);
+          response.payload.message.status.isDelivered
+        );
         break;
       }
       case 'MSG_DELETE': {
@@ -68,13 +73,16 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'USER_LOGOUT': {
         console.log('Пользователь покинул чат ');
-        updateUserStatus(currentUser!.login, false);
-        resetInterface();
+        // updateUserStatus(response.payload.user.login,
+        //   response.payload.user.isLogined
+        // );
+        resetInterface(ws);
         break;
       }
       case 'USER_LOGIN': {
         clearList();
         createChatWindow(currentUser!.login);
+        requestAllUsers(socket!);
         break;
       }
       case 'MSG_EDITED_FROM_SERVER': {
@@ -82,7 +90,14 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
           response.payload.message.id,
           response.payload.message.text
         );
-
+        break;
+      }
+      case 'USER_ACTIVE': {
+        renderUsersList(response.payload.users, currentUser!, socket!);
+        break;
+      }
+      case 'USER_INACTIVE': {
+        renderUsersList(response.payload.users, currentUser!, socket!);
         break;
       }
       case 'MSG_DELETED_FROM_SERVER': {
@@ -90,14 +105,21 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         break;
       }
       case 'USER_EXTERNAL_LOGIN': {
-        updateUserStatus(response.payload.user.login, true);
-        addNewUserToList(response.payload.user);
-        refreshUserList(socket!, currentUser!);
+        requestAllUsers(ws);
+        // refreshUserList(socket! /* currentUser!*/)
+        //  .then(() =>updateUserStatus(response.payload.user.login, true));
+        // updateUserStatus(response.payload.user.login, true);
+        // addNewUserToList(response.payload.user);
         break;
       }
       case 'USER_EXTERNAL_LOGOUT': {
-        updateUserStatus(response.payload.user.login, false);
-        refreshUserList(socket!, currentUser!);
+        requestAllUsers(ws);
+        // updateUserStatus(response.payload.user.login, false)
+        // refreshUserList(socket! /* currentUser!*/);
+        // .then(() =>
+        // updateUserStatus(response.payload.user.login, false)
+        //   );
+        // updateUserStatus(response.payload.user.login, false);
         break;
       }
       default: {

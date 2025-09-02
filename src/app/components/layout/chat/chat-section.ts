@@ -28,10 +28,13 @@ export function appendChatElements(): HTMLElement {
   const chatArea: HTMLDivElement = createChatArea();
   const searchInput: HTMLInputElement = createSearchUserInput();
   const allUsers: HTMLDivElement = document.createElement('div');
+  const list: HTMLUListElement = document.createElement('ul');
+  list.classList.add('users-list');
   allUsers.id = 'users';
 
   section.append(usersWrapper, chatArea);
   usersWrapper.append(searchInput, allUsers);
+  allUsers.append(list);
 
   return section;
 }

@@ -1,4 +1,4 @@
-import type { IBaseMessage, UserLogin,  } from '../../index';
+import type { IBaseMessage } from '../../index';
 
 export function isBaseMessage<TPayload>(
   data: unknown
@@ -11,22 +11,6 @@ export function isBaseMessage<TPayload>(
     'type' in data &&
     typeof (data as IBaseMessage<TPayload>).type === 'string'
   );
-}
-
-export function createRegistrationMessage(
-  login: string,
-  password: string
-): UserLogin {
-  return {
-    id: `reg_${Date.now()}`,
-    type: 'USER_LOGIN',
-    payload: {
-      user: {
-        login,
-        password,
-      },
-    },
-  };
 }
 
 export function sendAndWaitResponse<TResponse extends IBaseMessage<unknown>>(

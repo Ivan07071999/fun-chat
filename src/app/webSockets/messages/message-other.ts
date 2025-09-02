@@ -3,8 +3,9 @@ import {
   type IUser,
   addMessageToArea,
   currentUser,
-  getAllUsers,
-  renderUsersList,
+  // getAllUsers,
+  // renderUsersList,
+  requestAllUsers,
   targetUser,
 } from '../../index';
 
@@ -18,11 +19,13 @@ export function isChatActive(targetUser: IUser): boolean {
 
 export async function refreshUserList(
   socket: WebSocket,
-  currentUser: IUser
+  //  currentUser: IUser
 ): Promise<void> {
   try {
-    const allUsers = await getAllUsers(socket);
-    renderUsersList(allUsers, currentUser, socket);
+    requestAllUsers(socket);
+    // const allUsers = await getAllUsers(socket);
+    // renderUsersList();
+    // renderUsersList(allUsers, currentUser, socket);
   } catch (error) {
     throw new Error(`Error updating user list: ${error}`);
   }

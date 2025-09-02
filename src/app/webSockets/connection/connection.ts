@@ -1,4 +1,4 @@
-import { afterLogin, setupWebSocketMessageHandler, type IUser } from '../../index';
+import { type IUser } from '../../index';
 
 export function connectToServer(): Promise<WebSocket> {
   return new Promise((resolve, reject) => {
@@ -24,7 +24,7 @@ export function connectToServer(): Promise<WebSocket> {
     webSockets.addEventListener('close', event => {
       clearTimeout(connectionTimeout);
       if (event.code !== 1000) {
-        reconnect();
+        // reconnect();
       }
     });
     webSockets.addEventListener('message', event => {
@@ -34,20 +34,20 @@ export function connectToServer(): Promise<WebSocket> {
   });
 }
 
-export function reconnect(): void {
-  connectToServer()
-    .then(socket => {
-      setWebSocket(socket);
-      setupWebSocketMessageHandler(socket);
-      if (currentUser) {
-        afterLogin(socket, currentUser);
-      }
-    })
-    .catch((error) => {
-      setTimeout(reconnect, 5000);
-      throw new Error(`Reconnection error: ${error}`);
-    });
-}
+// export function reconnect(): void {
+//   connectToServer()
+//     .then(socket => {
+//       setWebSocket(socket);
+//       setupWebSocketMessageHandler(socket);
+//       if (currentUser) {
+//         afterLogin(/* socket, currentUser*/);
+//       }
+//     })
+//     .catch((error) => {
+//       setTimeout(reconnect, 5000);
+//       throw new Error(`Reconnection error: ${error}`);
+//     });
+// }
 
 export let currentUser: IUser | null = null;
 export let targetUser: IUser | null = null;

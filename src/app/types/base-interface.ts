@@ -1,4 +1,4 @@
-// Базовый интерфейс с дженериком
+
 export interface IBaseMessage<TPayload> {
   id: string;
   type: string;
@@ -29,17 +29,6 @@ export interface IDelivered {
       status: {
         isDelivered: boolean;
       };
-    };
-  };
-}
-
-export interface UserLogin {
-  id: string;
-  type: string;
-  payload: {
-    user: {
-      login: string;
-      password: string;
     };
   };
 }

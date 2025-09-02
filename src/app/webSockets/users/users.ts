@@ -3,13 +3,14 @@ import {
   type IUserActiveRequest,
   type IUserInactiveRequest,
   type UsersResponse,
+  clearUserList,
   currentUser,
   handleUserClick,
   sendAndWaitResponse,
-  socket,
+  // socket,
 } from '../../index';
 
-export function getActiveUsers(): IUserActiveRequest {
+export function requestActiveUsers(): IUserActiveRequest {
   return {
     id: `active_users_${Date.now()}`,
     type: 'USER_ACTIVE',
@@ -17,7 +18,7 @@ export function getActiveUsers(): IUserActiveRequest {
   };
 }
 
-export function getInactiveUsers(): IUserInactiveRequest {
+export function requestInactiveUsers(): IUserInactiveRequest {
   return {
     id: `inactive_users_${Date.now()}`,
     type: 'USER_INACTIVE',
@@ -25,34 +26,48 @@ export function getInactiveUsers(): IUserInactiveRequest {
   };
 }
 
-export async function getAllUsers(ws: WebSocket): Promise<IUser[]> {
+export function getUsers(users: IUser[]): IUser[] {
+  return users;
+}
+
+export async function requestAllUsers(ws: WebSocket): Promise<void> {
   try {
-    const [activeResponse, inactiveResponse] = await Promise.all([
-      sendAndWaitResponse<UsersResponse>(ws, getActiveUsers()),
-      sendAndWaitResponse<UsersResponse>(ws, getInactiveUsers()),
-    ]);
-
-    if (activeResponse.type === 'ERROR') {
-      throw new Error(activeResponse.payload.error);
-    }
-
-    if (inactiveResponse.type === 'ERROR') {
-      throw new Error(inactiveResponse.payload.error);
-    }
-
-    const activeUsers =
-      activeResponse.type === 'USER_ACTIVE' ? activeResponse.payload.users : [];
-
-    const inactiveUsers =
-      inactiveResponse.type === 'USER_INACTIVE'
-        ? inactiveResponse.payload.users
-        : [];
-
-    return [...activeUsers, ...inactiveUsers];
+    sendAndWaitResponse<UsersResponse>(ws, requestActiveUsers());
+    sendAndWaitResponse<UsersResponse>(ws, requestInactiveUsers());
+    clearUserList();
   } catch (error) {
-    console.error('❌ Ошибка при получении списка пользователей:', error);
-    throw error;
+    console.error('❌ Ошибка при запросе списка пользователей:', error);
+    throw new Error(`Error while requesting list of users: ${error}`);
   }
+
+  // export async function getAllUsers(ws: WebSocket): Promise<IUser[]> {
+  //   try {
+  //     const [activeResponse, inactiveResponse] = await Promise.all([
+  //       sendAndWaitResponse<UsersResponse>(ws, getActiveUsers()),
+  //       sendAndWaitResponse<UsersResponse>(ws, getInactiveUsers()),
+  //     ]);
+
+  //     if (activeResponse.type === 'ERROR') {
+  //       throw new Error(activeResponse.payload.error);
+  //     }
+
+  //     if (inactiveResponse.type === 'ERROR') {
+  //       throw new Error(inactiveResponse.payload.error);
+  //     }
+
+  //     const activeUsers =
+  // activeResponse.type === 'USER_ACTIVE' ? activeResponse.payload.users : [];
+
+  //     const inactiveUsers =
+  //       inactiveResponse.type === 'USER_INACTIVE'
+  //         ? inactiveResponse.payload.users
+  //         : [];
+
+  //     return [...activeUsers, ...inactiveUsers];
+  //   } catch (error) {
+  //     console.error('❌ Ошибка при получении списка пользователей:', error);
+  //     throw error;
+  //   }
 }
 
 export function renderUsersList(
@@ -60,16 +75,11 @@ export function renderUsersList(
   currentUserParameter: IUser,
   socketParameter: WebSocket
 ): void {
-  const userListContainer = document.querySelector('#users');
+  const userListContainer = document.querySelector('.users-list');
   if (!userListContainer) {
     console.error('❌ Контейнер для списка пользователей не найден');
     return;
   }
-
-  userListContainer.innerHTML = '';
-
-  const list: HTMLUListElement = document.createElement('ul');
-  list.classList.add('users-list');
 
   for (const user of users) {
     const listItem = createUserItem(
@@ -77,11 +87,9 @@ export function renderUsersList(
     );
     console.log(listItem.children[1], currentUser?.login);
     if (listItem.children[1].textContent !== currentUser?.login) {
-      list.append(listItem);
+      userListContainer.append(listItem);
     }
   }
-
-  userListContainer.append(list);
 }
 
 export function updateUserStatus(userLogin: string, isLogined: boolean): void {
@@ -103,23 +111,23 @@ export function updateUserStatus(userLogin: string, isLogined: boolean): void {
 }
 
 // Функция для добавления нового пользователя в список
-export function addNewUserToList(user: IUser): void {
-  const userListContainer = document.querySelector('#users');
-  if (!userListContainer) return;
+// export function addNewUserToList(user: IUser): void {
+//   const userListContainer = document.querySelector('#users');
+//   if (!userListContainer) return;
 
-  const list = userListContainer.querySelector('.users-list');
-  if (!list) return;
+//   const list = userListContainer.querySelector('.users-list');
+//   if (!list) return;
 
-  // Проверяем, есть ли уже такой пользователь в списке
-  const existingUser = [...list.querySelectorAll('.user-name')].find(
-    element => element.textContent === user.login
-  );
+//   // Проверяем, есть ли уже такой пользователь в списке
+//   const existingUser = [...list.querySelectorAll('.user-name')].find(
+//     element => element.textContent === user.login
+//   );
 
-  if (!existingUser) {
-    const listItem = createUserItem(user, currentUser, socket);
-    list.append(listItem);
-  }
-}
+//   if (!existingUser) {
+//     const listItem = createUserItem(user, currentUser, socket);
+//     list.append(listItem);
+//   }
+// }
 
 // Функция для создания элемента пользователя
 function createUserItem(

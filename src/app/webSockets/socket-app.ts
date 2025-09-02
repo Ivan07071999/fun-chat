@@ -1,9 +1,9 @@
 import {
   connectToServer,
-  getAllUsers,
+  // getAllUsers,
   performLogin,
-  reconnect,
-  renderUsersList,
+  // reconnect,
+  // renderUsersList,
   searchUser,
   setCurrentUser,
   setupSearchHandlers,
@@ -15,14 +15,14 @@ import {
 export let searchHandlersInitialized: boolean = false;
 
 export async function afterLogin(
-  socket: WebSocket,
-  currentUser: IUser
+// socket: WebSocket,
+// currentUser: IUser
 ): Promise<void> {
   try {
     // Получаем список всех пользователей
-    const allUsers = await getAllUsers(socket);
+    // const allUsers = await getAllUsers(socket);
     // Рендерим список пользователей с передачей текущего пользователя и сокета
-    renderUsersList(allUsers, currentUser, socket);
+    // renderUsersList(allUsers, currentUser, socket);
 
     if (!searchHandlersInitialized) {
       setupSearchHandlers();
@@ -88,7 +88,7 @@ export function initializeApp(): void {
       if (loginSuccess) {
         console.log('✅ Вход выполнен успешно, инициализация чата...');
 
-        await afterLogin(socketInstance, currentUserInstance);
+        await afterLogin(/* socketInstance, currentUserInstance */);
         console.log('✅ Инициализация завершена');
       } else {
         console.log('❌ Вход в систему не выполнен');
@@ -107,7 +107,7 @@ export function initializeApp(): void {
       console.log('✅ Инициализация завершенаааа');
     } catch (error) {
       console.error('❌ Ошибка при инициализации приложения:', error);
-      reconnect();
+      // reconnect();
     }
   });
 }
