@@ -40,3 +40,6 @@ export type ServerNotification =
   | IMessageReadNotification
   | IMessageDeleteNotification
   | IMessageEditNotification;
+
+export type IServerResponse =
+    IUserLoginResponse | IErrorResponse;

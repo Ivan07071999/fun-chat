@@ -24,9 +24,16 @@ import {
 } from '../../index';
 
 export function setupWebSocketMessageHandler(ws: WebSocket): void {
+  const processedIds = new Set<string>();
+
   ws.addEventListener('message', async event => {
     try {
       const response = JSON.parse(event.data);
+
+      if (processedIds.has(response.id)) {
+        processedIds.delete(response.id); // Удаляем из множества
+        return;
+      }
 
       switch (response.type) {
       case 'MSG_SEND': {
@@ -78,11 +85,13 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         // updateUserStatus(response.payload.user.login,
         //   response.payload.user.isLogined
         // );
-        resetInterface(ws);
+        resetInterface();
         checkWebSocketConnection();
         break;
       }
       case 'USER_LOGIN': {
+        processedIds.add(response.id);
+
         clearList();
         createChatWindow(response.payload.user.login);
         requestAllUsers(ws);
@@ -120,7 +129,10 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       default: {
         console.log(' Получено сообщение типа:', response.type);
-        handlingErrors(ws, response.payload.error);
+        if (response.id) {
+          processedIds.add(response.id);
+        }
+        handlingErrors(response.payload.error);
       }
       }
     } catch (error) {

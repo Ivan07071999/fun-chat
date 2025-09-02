@@ -22,10 +22,10 @@ export async function handleLogout(
   }
 }
 
-export function resetInterface(ws: WebSocket): void {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.close(1000, 'Page reload');
-  }
+export function resetInterface(): void {
+  // if (ws && ws.readyState === WebSocket.OPEN) {
+  //   ws.close(1000, 'Page reload');
+  // }
 
   setWebSocket(null);
   setCurrentUser(null);

@@ -1,4 +1,4 @@
-import type { IBaseMessage } from '../../index';
+import { handlingErrors, type IBaseMessage, type IErrorResponse } from '../../index';
 
 export function isBaseMessage<TPayload>(
   data: unknown
@@ -40,7 +40,14 @@ export function sendAndWaitResponse<TResponse extends IBaseMessage<unknown>>(
         if (isBaseMessage(parsedData) && parsedData.id === messageId) {
           clearTimeout(timeout);
           socket.removeEventListener('message', messageHandler);
-          resolve(parsedData as TResponse);
+
+          if (parsedData.type === 'ERROR') {
+            const errorMessage = parsedData as IErrorResponse;
+            handlingErrors(errorMessage.payload.error);
+            reject(new Error(errorMessage.payload.error));
+          } else {
+            resolve(parsedData as TResponse);
+          }
         }
       } catch (error) {
         clearTimeout(timeout);

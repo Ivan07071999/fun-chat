@@ -1,9 +1,11 @@
-import { checkWebSocketConnection, LOGIN_TITLE, PASSWORD_TITLE, setCurrentUser, setWebSocket } from '../../index';
+import {
+  checkWebSocketConnection,
+  LOGIN_TITLE,
+  PASSWORD_TITLE,
+  setCurrentUser,
+} from '../../index';
 
-export function handlingErrors(
-  socket: WebSocket,
-  payload: string
-): void {
+export function handlingErrors(payload: string): void {
   const loginErrorMessage =
     document.querySelector<HTMLDivElement>('.login-error');
   const passwordErrorMessage =
@@ -43,8 +45,9 @@ export function handlingErrors(
   }
 
   setCurrentUser(null);
-  setWebSocket(null);
+  // setWebSocket(null);
   // socket.close();
+  // resetInterface();
   checkWebSocketConnection();
   return;
 }
