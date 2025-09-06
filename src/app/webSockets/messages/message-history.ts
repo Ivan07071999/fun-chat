@@ -8,7 +8,7 @@ import {
 export function requestMessageHistory(userLogin: string): void {
   try {
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      new Error('WebSocket соединение не установлено или не активно');
+      new Error('WebSocket connection not established or not active');
       return;
     }
 

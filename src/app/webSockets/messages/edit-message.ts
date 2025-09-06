@@ -6,11 +6,11 @@ export async function editMessageRequest(
 ): Promise<void> {
   try {
     if (!socket) {
-      throw new Error('WebSocket соединение не установлено');
+      throw new Error('WebSocket connection not established');
     }
 
     if (socket.readyState !== WebSocket.OPEN) {
-      throw new Error('WebSocket соединение не активно');
+      throw new Error('WebSocket connection is not active');
     }
 
     if (
@@ -18,7 +18,7 @@ export async function editMessageRequest(
       typeof messageId !== 'string' ||
       messageId.trim() === ''
     ) {
-      throw new Error('Невалидный ID сообщения');
+      throw new Error('Invalid message id');
     }
 
     if (
@@ -26,7 +26,7 @@ export async function editMessageRequest(
       typeof editedText !== 'string' ||
       editedText.trim() === ''
     ) {
-      throw new Error('Текст сообщения не может быть пустым');
+      throw new Error('Message text cannot be empty');
     }
 
     const requestId =

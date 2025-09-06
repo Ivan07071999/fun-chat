@@ -3,7 +3,6 @@ export function updateMessageStatus(
   type: string,
   status: boolean
 ): void {
-  console.log(messageId);
   const messageElement = document.querySelector<HTMLDivElement>(
     `[data-message-id="${messageId}"]`
   );

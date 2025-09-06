@@ -24,8 +24,6 @@ export function readMessageRequest(messageId: string): void {
       },
     };
 
-    console.log(' Отправка уведомления о прочтении:', request);
-
     socket.send(JSON.stringify(request));
   } catch(error) {
     throw new Error(`Error sending request: ${error}`);

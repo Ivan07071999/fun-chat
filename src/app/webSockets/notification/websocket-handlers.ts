@@ -7,15 +7,12 @@ import {
   createChatWindow,
   deleteMessage,
   renderMessageHistory,
-  // updateUserStatus,
-  // addNewUserToList,
   setupMessageHandlers,
   readMessageRequest,
   readAllUnreadMessages,
   currentUser,
   socket,
   targetUser,
-  // refreshUserList,
   handleIncomingMessage,
   requestAllUsers,
   renderUsersList,
@@ -31,7 +28,7 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       const response = JSON.parse(event.data);
 
       if (processedIds.has(response.id)) {
-        processedIds.delete(response.id); // Удаляем из множества
+        processedIds.delete(response.id);
         return;
       }
 
@@ -82,9 +79,6 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
       }
       case 'USER_LOGOUT': {
         console.log('Пользователь покинул чат ');
-        // updateUserStatus(response.payload.user.login,
-        //   response.payload.user.isLogined
-        // );
         resetInterface();
         checkWebSocketConnection();
         break;

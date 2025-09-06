@@ -1,9 +1,9 @@
 import {
   createButtonElement,
-  // currentUser,
+  currentUser,
   deleteMessage,
   getEditedMessageParameters,
-  // targetUser,
+  targetUser,
   type IMessage,
   type IUser,
 } from '../../../index';
@@ -31,7 +31,6 @@ export function updateChatElement(targetUserParameter: IUser): void {
     companionStatus.textContent = status;
     areaText.textContent = '';
   }
-  console.log(targetUserParameter.isLogined, 'Статус пользователя');
 }
 
 export function createMessageElement(
@@ -59,11 +58,6 @@ export function createMessageElement(
   statusElement.classList.add('message-status');
   buttonsContainer.classList.add('buttons-container');
 
-  console.log(message,
-    message.from,
-    message.to
-  );
-
   const statusText: string = generateStatus(message.status);
 
   textElement.textContent = message.text;
@@ -78,7 +72,9 @@ export function createMessageElement(
     () => getEditedMessageParameters(message.id, message.text)
   );
 
-  nameElement.textContent = outgoing ? `${message.from}11` : `${message.to}22`;
+  nameElement.textContent = outgoing
+    ? `${currentUser?.login}`
+    : `${targetUser?.login}`;
 
   buttonsContainer.append(editButton, deleteButton, statusElement);
   timeAndName.append(nameElement, timeElement);

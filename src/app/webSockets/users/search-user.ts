@@ -1,5 +1,4 @@
 export function setupSearchHandlers(): void {
-  // Устанавливаем обработчик на документ или родительский контейнер
   document.addEventListener('input', function (event) {
     const target = event.target as HTMLElement;
     if (target.matches('#search')) {

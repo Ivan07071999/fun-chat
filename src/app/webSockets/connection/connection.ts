@@ -21,23 +21,24 @@ export function connectToServer(): Promise<WebSocket> {
       reject(error);
     });
 
-    webSockets.addEventListener('close', event => {
-      clearTimeout(connectionTimeout);
-      console.log(
-        `WebSocket closed with code: ${event.code}, reason: ${event.reason}`
-      );
-      if (event.code !== 1000) {
-        if (webSockets.readyState === WebSocket.OPEN) {
-          console.error(`WebSocket closed abnormally with code ${event.code}`);
-        } else {
-          console.log(webSockets.readyState, 'состояние закрытия');
-        }
-      }
-    });
-    webSockets.addEventListener('message', event => {
-      const dataString = event.data.toString();
-      console.log(' Получено сообщение от сервера:', JSON.parse(dataString));
-    });
+    // webSockets.addEventListener('close', event => {
+    //   clearTimeout(connectionTimeout);
+    //   console.log(
+    //     `WebSocket closed with code: ${event.code}, reason: ${event.reason}`
+    //   );
+    //   if (event.code !== 1000) {
+    //     if (webSockets.readyState === WebSocket.OPEN) {
+    //       console.error(
+    // `WebSocket closed abnormally with code ${event.code}`);
+    //     } else {
+    //       console.log(webSockets.readyState, 'состояние закрытия');
+    //     }
+    //   }
+    // });
+    // webSockets.addEventListener('message', event => {
+    //   const dataString = event.data.toString();
+    //   console.log(' Получено сообщение от сервера:', JSON.parse(dataString));
+    // });
   });
 }
 
@@ -87,13 +88,10 @@ function setupBeforeUnloadHandler(socket: WebSocket): () => void {
 
 export function checkWebSocketConnection(): boolean {
   if (!socket) {
-    console.log('Вебсокеты закрыты');
     return false;
   }
   if (socket.readyState !== WebSocket.OPEN) {
-    console.log('Вебсокеты закрыты');
     return false;
   }
-  console.log('Вебсокеты открыты');
   return true;
 }
