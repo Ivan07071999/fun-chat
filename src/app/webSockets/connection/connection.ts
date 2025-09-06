@@ -20,25 +20,6 @@ export function connectToServer(): Promise<WebSocket> {
       clearTimeout(connectionTimeout);
       reject(error);
     });
-
-    // webSockets.addEventListener('close', event => {
-    //   clearTimeout(connectionTimeout);
-    //   console.log(
-    //     `WebSocket closed with code: ${event.code}, reason: ${event.reason}`
-    //   );
-    //   if (event.code !== 1000) {
-    //     if (webSockets.readyState === WebSocket.OPEN) {
-    //       console.error(
-    // `WebSocket closed abnormally with code ${event.code}`);
-    //     } else {
-    //       console.log(webSockets.readyState, 'состояние закрытия');
-    //     }
-    //   }
-    // });
-    // webSockets.addEventListener('message', event => {
-    //   const dataString = event.data.toString();
-    //   console.log(' Получено сообщение от сервера:', JSON.parse(dataString));
-    // });
   });
 }
 
