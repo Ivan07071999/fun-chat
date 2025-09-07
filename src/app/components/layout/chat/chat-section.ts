@@ -85,6 +85,7 @@ export function createMessageInput(): HTMLDivElement {
     'button',
     () => eventEditMessageButton()
   );
+  editButton.style.display = 'none';
 
   messageInputWrapper.classList.add('message-input_wrapper');
   messageInput.classList.add('text-area_input');

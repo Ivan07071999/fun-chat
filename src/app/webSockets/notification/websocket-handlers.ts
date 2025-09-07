@@ -100,11 +100,11 @@ export function setupWebSocketMessageHandler(ws: WebSocket): void {
         break;
       }
       case 'USER_ACTIVE': {
-        renderUsersList(response.payload.users, currentUser!, socket!);
+        renderUsersList(response.payload.users, currentUser!, ws);
         break;
       }
       case 'USER_INACTIVE': {
-        renderUsersList(response.payload.users, currentUser!, socket!);
+        renderUsersList(response.payload.users, currentUser!, ws);
         break;
       }
       case 'MSG_DELETED_FROM_SERVER': {

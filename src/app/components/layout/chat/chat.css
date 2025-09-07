@@ -34,7 +34,6 @@
 
 .button-edit_send {
   padding: 5px 1.9rem;
-  display: none;
 }
 
 .buttons-container {
@@ -80,7 +79,7 @@
 }
 
 #search {
- width: calc(100% - 1rem);
+  width: calc(100% - 1rem);
 }
 
 .companion-wrapper {
