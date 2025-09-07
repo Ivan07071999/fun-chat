@@ -65,6 +65,7 @@ export function createMessageElement(
     .toLocaleTimeString()
     .slice(0, -3);
   statusElement.textContent = statusText;
+
   const editButton = createButtonElement(
     'button-edit',
     'Edit',

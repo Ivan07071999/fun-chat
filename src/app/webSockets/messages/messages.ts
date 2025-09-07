@@ -1,5 +1,6 @@
 import {
   createMessageElement,
+  eventEditMessageButton,
   type IMessage,
   type IUser,
 } from '../../index';
@@ -77,13 +78,19 @@ export function setupMessageHandlers(
     document.querySelector<HTMLTextAreaElement>('.text-area_input');
   const sendButton =
     document.querySelector<HTMLButtonElement>('.button-message');
+  const editButton =
+    document.querySelector<HTMLButtonElement>('.button-edit_send');
 
-  if (!textArea && sendButton) {
+  if (!textArea && sendButton && editButton) {
     return;
   }
 
   const debouncedSend = debounce(() => {
-    sendMessage(socket, targetUser);
+    if (editButton?.style.display === 'none') {
+      sendMessage(socket, targetUser);
+    } else {
+      eventEditMessageButton();
+    }
   }, 100);
 
   textArea?.addEventListener('keydown', event => {
